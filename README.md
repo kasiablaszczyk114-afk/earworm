@@ -106,4 +106,4 @@ Earworm is free to use, change and share under the [CC BY-NC 4.0](https://creati
 
 ## Support
 
-Earworm is free and will stay free. If you enjoyed it and want to support it, you can [buy me a coffee](BUY_ME_A_COFFEE_LINK) ☕
+Earworm is free and will stay free. If you enjoyed it and want to support it, you can [buy me a coffee](https://buymeacoffee.com/katbla) ☕
