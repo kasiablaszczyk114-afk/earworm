@@ -102,7 +102,7 @@ The buttons and instructions of the game appear in your own language: English, P
 
 ## Make it your own
 
-Earworm is open source under the MIT license: use it, change it, share it. The skill lives in the `earworm` folder: `SKILL.md` is what Claude follows, and the `scripts` folder does the work (captions, timing, word lists, checking the lessons). Ideas and fixes are welcome as issues or pull requests.
+Earworm is free to use, change and share under the [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/) license: keep my name on it and link back here, and don't sell it or any version of it. The skill lives in the `earworm` folder: `SKILL.md` is what Claude follows, and the `scripts` folder does the work (captions, timing, word lists, checking the lessons). Ideas and fixes are welcome as issues or pull requests.
 
 ## Support
 
