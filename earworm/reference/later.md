@@ -1,0 +1,19 @@
+# Later requests
+
+Each is a plain request in the same session or a later one.
+
+## The next part of a long video ("/earworm part 2")
+A course covers one 10-minute part. Run `transcript.py` with `--start 600` for part 2, `--start 1200` for part 3, and so on, then build a new course exactly as for a new video: its own work folder (`<video_id>-part2`), `title` ending with the part in the learner's language (Polish: "część 2"), and words already taught in earlier parts left out of the new words. The player works out the 10-minute window from the sentence times.
+
+## "Check my writing" / "check lesson N"
+The learner pastes sentences they wrote. Say what is right, correct what is wrong, and explain why in their own language. Never call a sentence wrong only because you would have said it differently. Add real mistakes (word or structure, correction) to `mistakes.json` in the work folder.
+
+## "Export to Anki"
+Every game's result screen already has a "Download for Anki" button. For the whole video at once: run `lesson_tools.py anki ~/Documents/Earworm/<video_id>` and tell them: in Anki, File → Import, choose `earworm-anki.txt`, press Import.
+
+## Fixing a reported mistake
+The learner names a lesson and a sentence (or pastes it) and says what they think is wrong. Find the course from the sentence if they give no video.
+1. Open `~/Documents/Earworm/<video id>/lesson-<n>.json` (or the newest `<video id>-partN` folder if that lesson exists there) and find the sentence. If they did not say what is wrong, check the sentence, translation, wrong options and any word using it yourself.
+2. Fix only what is really wrong (explain in one line in their language; if it was right, say why). Run `LT validate` on the lesson.
+3. `LT page <folder>`, then replace the Notion page content (id in `state.json`) with the new `page.md` exactly, so the links carry the fix. Update the word rows you changed.
+4. Reply in two lines: what changed, and that the same Notion page now has the fixed lesson.

@@ -1,0 +1,109 @@
+![Earworm](assets/cover.png)
+
+# Earworm
+
+**Learn a language from any YouTube video you like.** Earworm is a free skill for Claude. Paste a YouTube link and it turns the first 10 minutes into 3 short lessons with games. The course opens in your browser. You learn the words people actually say, in the voice of the person who says them.
+
+## Why I built this
+
+I learn languages best from real videos, not textbooks. But a video on its own goes in one ear and out the other: I understood it while watching and forgot the words the next day. I wanted something that takes the video I'm already watching and makes the words stick, without hours of making flashcards myself.
+
+Earworm is built on a simple idea: **understand first, then repeat a lot, with no pressure.** You listen to something you understand, and the games bring every new word back until you remember it.
+
+## See it in action
+
+<!-- VIDEO: drag your .mp4 file right here while editing this file on github.com. GitHub uploads it and puts the player in its place. -->
+
+## What you get
+
+For every video:
+
+- **3 lessons, one a day.** Each lesson is a part of the video with every sentence translated into your language. Click a sentence to hear it again.
+- **3 games per lesson, from easy to hard:**
+  1. **Meet and recognise:** flashcards with the new words, then matching and picking the meaning.
+  2. **Remember:** say which word fits, type the missing word.
+  3. **Use:** spell the word, build a sentence from what you hear, catch the one wrong word in the subtitle, and a final "boss" sentence.
+- **Words you get wrong come back** later in the same game and first in the next one.
+- **A worm that digs for treasure.** Every right answer takes it one step down. At the bottom waits a surprise from the language and its culture: a funny saying, slang, a custom. There are also secret mini-games along the way.
+- **Words chosen for your level,** from A0 (first words) to C2 (idioms and grammar constructions). Every word comes with its sentence from the video and a short note on how people really use it.
+- **Optional extras:** a word list in Notion that grows with every video, flashcards for Anki, a writing check, and the next 10 minutes of a longer video.
+
+## What you need
+
+- **[Claude Code](https://claude.com/claude-code)**: the Code tab of the Claude desktop app, or Claude Code in the terminal. It needs a paid Claude plan; Earworm itself costs nothing and needs no API key.
+- **A Mac or Linux computer** with Python 3. Macs usually have it already. On Windows, Earworm has not been tested (it may work through WSL).
+- **Optional: a free [Notion](https://www.notion.so) account** if you want your word list there.
+
+## Install
+
+**The easy way:** open Claude Code and paste this:
+
+```text
+Install the Claude skill from https://github.com/kasiablaszczyk114-afk/earworm: copy its "earworm" folder into ~/.claude/skills/ and run earworm/scripts/setup.sh once.
+```
+
+**By hand:**
+
+1. Click the green **Code** button on this page, then **Download ZIP**, and unzip it.
+2. Move the `earworm` folder into `~/.claude/skills/` (create the folder if it doesn't exist; on a Mac, press Cmd+Shift+. in Finder to see hidden folders).
+3. Start a new Claude Code session. The first time you use Earworm, it sets itself up (about a minute).
+
+**With the terminal:**
+
+```bash
+git clone https://github.com/kasiablaszczyk114-afk/earworm.git && cp -R earworm/earworm ~/.claude/skills/ && sh ~/.claude/skills/earworm/scripts/setup.sh
+```
+
+## How to use it
+
+Type `/earworm` in Claude Code, with or without a link:
+
+```text
+/earworm https://www.youtube.com/watch?v=...
+```
+
+Claude asks which language you want to learn, your level and your own language (only the first time). Then it gets the captions, fixes them, writes the 3 lessons and asks if it should open your course. That's it.
+
+**No video in mind?** Type `/earworm` and say "suggest one". Claude finds three videos that fit your level and shows them with thumbnails.
+
+**Coming back:** bookmark the course page, or type `/earworm` again and choose "continue a course". Your progress is saved in your browser.
+
+Other things you can say:
+
+| Say | What happens |
+|---|---|
+| "suggest one" | three videos for your level |
+| "part 2" | the next 10 minutes of a long video |
+| "check my writing" | Claude corrects something you wrote with the new words |
+| "export to Anki" | the words and sentences as Anki flashcards |
+| "fix lesson 2" | tell Claude what looks wrong and it corrects the lesson |
+
+## Languages
+
+Earworm works for languages written with spaces between words, from left to right, in any of these alphabets: Latin, Cyrillic, Greek or Korean. That includes English, Spanish, French, German, Italian, Portuguese, Dutch, Swedish, Polish, Czech, Russian, Ukrainian, Greek, Turkish, Indonesian, Vietnamese, Korean, Finnish and many more.
+
+The buttons and instructions of the game appear in your own language: English, Polish, Spanish, German, French, Italian and Portuguese are built in, and Claude translates them once for any other language.
+
+**Not supported yet:** languages written without spaces (Chinese, Japanese, Thai), right to left (Arabic, Hebrew, Persian, Urdu) or in an Indian script (Hindi, Bengali, Tamil and others). Earworm tells you right away if you ask for one.
+
+## Good to know
+
+- **Only videos with captions work.** Captions written by people are best; automatic ones have more mistakes, which Claude fixes where it's sure.
+- **The first 10 minutes** of a video make one course. Say "part 2" for the next 10.
+- **Some videos can't be used:** when the owner allows playing them only on YouTube itself, or when they have an age limit. Earworm checks this and suggests other videos.
+- **If YouTube stops giving captions for a while** (it happens after very many requests in a short time), Claude tells you. Wait a while, sometimes an hour, or switch network (a phone hotspot works). Courses you already have keep working.
+- **If a video can't load in the game,** you still play, without sound.
+
+## Privacy
+
+- Your lessons live **inside the course link itself** (the part after `#`). Your browser never sends that part to any server, so nobody else sees your lessons.
+- The game page is a plain web page with no accounts, no tracking of its own and no ads. Your progress is saved only in your own browser. Videos play in YouTube's own player, which follows YouTube's privacy rules.
+- The skill talks only to YouTube (to find videos and read captions) and, if you connect it, to your own Notion.
+
+## Make it your own
+
+Earworm is open source under the MIT license: use it, change it, share it. The skill lives in the `earworm` folder: `SKILL.md` is what Claude follows, and the `scripts` folder does the work (captions, timing, word lists, checking the lessons). Ideas and fixes are welcome as issues or pull requests.
+
+## Support
+
+Earworm is free and will stay free. If you enjoyed it and want to support it, you can [buy me a coffee](BUY_ME_A_COFFEE_LINK) ☕
