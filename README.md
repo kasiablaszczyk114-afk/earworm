@@ -1,4 +1,4 @@
-![Earworm](assets/cover.png)
+![Earworm: a lesson from a YouTube video, a word game and the treasure](assets/demo.gif)
 
 # Earworm
 
