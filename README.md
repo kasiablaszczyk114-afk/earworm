@@ -2,13 +2,23 @@
 
 # Earworm
 
-**Learn a language from any YouTube video you like.** Earworm is a free skill for Claude. Paste a YouTube link and it turns the first 10 minutes into 3 short lessons with games. The course opens in your browser. You learn the words people actually say, in the voice of the person who says them.
+**Learn a language the way you actually acquire it: by understanding real videos.** Earworm is a free skill for Claude, built on Stephen Krashen's comprehensible input theory. It finds a YouTube video at your level, turns its first 10 minutes into 3 short lessons, and opens them in your browser: the video with corrected captions and a translation of every sentence, the words worth learning, and a game that makes them stick.
+
+## The idea: comprehensible input
+
+Linguist Stephen Krashen showed that we don't acquire a language by memorising rules, but by **understanding messages in it**: lots of listening and reading that is just a little above our level. Grammar and vocabulary then come on their own. **Earworm lets you do just that** with videos you actually enjoy: understand first, then repeat a lot, with no pressure.
 
 ## Why I built this
 
-I learn languages best from real videos, not textbooks. But a video on its own goes in one ear and out the other: I understood it while watching and forgot the words the next day. I wanted something that takes the video I'm already watching and makes the words stick, without hours of making flashcards myself.
+This is how I learn languages, and it took me to real conversations in 5 of them. But a video on its own goes in one ear and out the other: I understood it while watching and forgot the words the next day. Preparing it by hand (finding a video at my level, fixing the captions, writing down the words, making flashcards) took hours. Earworm does all of that for me in about 10 minutes, so I only do the fun part.
 
-Earworm is built on a simple idea: **understand first, then repeat a lot, with no pressure.** You listen to something you understand, and the games bring every new word back until you remember it.
+## How it works
+
+1. **It finds a video at your level.** Tell Claude your level and what you like to watch (a vlog, an interview, a book review…), and it suggests three YouTube videos that fit, made for learners or for natives depending on your level. Or paste your own link.
+2. **You watch and understand.** You get the video with corrected captions and every sentence translated into your language, so you can follow along. Click any sentence to hear it again, or slow the video down.
+3. **It writes down the words you probably don't know.** The most common and useful phrases first, chosen for your level (from first words at A0 to idioms and grammar constructions at C2), and always in context: each comes with its sentence from the video and a short note on how people really use it.
+4. **You practise them in a game.** Each lesson has 3 games, from easy to hard, with different kinds of exercises: flashcards, matching, picking the meaning, filling in the missing word, spelling, building a sentence from what you hear, and catching the wrong word in the subtitle. Every right answer brings a worm one step closer to a treasure buried underground.
+5. **Your word library grows.** If you connect Notion, every word and phrase you learn goes into one word list per language, with its sentence and translation, growing with every video.
 
 ## See it in action
 
@@ -18,15 +28,14 @@ Earworm is built on a simple idea: **understand first, then repeat a lot, with n
 
 For every video:
 
-- **3 lessons, one a day.** Each lesson is a part of the video with every sentence translated into your language. Click a sentence to hear it again.
+- **3 lessons, one a day.** Each lesson is one part of the video: watch it first, then play.
 - **3 games per lesson, from easy to hard:**
   1. **Meet and recognise:** flashcards with the new words, then matching and picking the meaning.
   2. **Remember:** say which word fits, type the missing word.
   3. **Use:** spell the word, build a sentence from what you hear, catch the one wrong word in the subtitle, and a final "boss" sentence.
 - **Words you get wrong come back** later in the same game and first in the next one.
-- **A worm that digs for treasure.** Every right answer takes it one step down. At the bottom waits a surprise from the language and its culture: a funny saying, slang, a custom. There are also secret mini-games along the way.
-- **Words chosen for your level,** from A0 (first words) to C2 (idioms and grammar constructions). Every word comes with its sentence from the video and a short note on how people really use it.
-- **Optional extras:** a word list in Notion that grows with every video, flashcards for Anki, a writing check, and the next 10 minutes of a longer video.
+- **A treasure at the bottom.** When the worm reaches it, you find a surprise from the language and its culture: a funny saying, slang, a custom. Keep digging and you reach new worlds, with secret mini-games and a lightning round along the way.
+- **Optional extras:** flashcards for Anki, a check of something you write with the new words, and the next 10 minutes of a longer video.
 
 ## What you need
 
