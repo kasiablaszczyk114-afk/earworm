@@ -22,9 +22,8 @@ This is how I learn languages, and it took me to real conversations in 5 of them
 
 ## See it in action
 
-▶ **[Watch the demo (32 s)](assets/earworm-demo.mp4)**
+https://github.com/user-attachments/assets/7124c685-b029-43da-bed8-4b23cb5f9100
 
-<!-- VIDEO: drag your .mp4 file right here while editing this file on github.com. GitHub uploads it and puts the player in its place. -->
 
 ## What you get
 
