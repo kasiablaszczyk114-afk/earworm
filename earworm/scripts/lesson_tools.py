@@ -457,7 +457,7 @@ def more_option(folder) -> str:
     if not course.get("more_words") or not lesson_files(folder):
         return ""
     T = ui_for(load_lesson(lesson_files(folder)[0]))
-    return option(f"{T.get('db_more', UI_EN.get('db_more', 'More words from this video'))} · {course.get('title', '')}")
+    return option(f"{short_title(course.get('title', ''))} · {T.get('db_more', UI_EN.get('db_more', 'More words from this video'))}")
 
 
 def option(text: str) -> str:
@@ -465,10 +465,18 @@ def option(text: str) -> str:
     return re.sub(r"\s+", " ", text.replace(",", "")).strip()[:100].strip()
 
 
+def short_title(title: str, n: int = 70) -> str:
+    title = re.sub(r"\s+", " ", title.replace(",", "")).strip()
+    return title if len(title) <= n else title[:n].rsplit(" ", 1)[0] + "…"
+
+
 def lesson_option(lesson: dict) -> str:
+    """One word-list group per lesson, named after its video, so the words of each video stay together in the list."""
     T = ui_for(lesson)
     headline = lesson.get("headline") or (lesson["sentences"][0]["text"] if lesson.get("sentences") else "")
-    return option(f"{fmt(T['overview_day'], n=lesson['number'])} · {headline}")
+    base = f"{short_title(lesson.get('title', ''))} · {fmt(T['overview_day'], n=lesson['number'])}"
+    full = f"{base} · {headline}"
+    return option(full if len(option(full)) == len(re.sub(r"\s+", " ", full.replace(",", "")).strip()) else base)
 
 
 
