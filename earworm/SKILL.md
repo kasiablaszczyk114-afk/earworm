@@ -22,7 +22,9 @@ Everything must work for any learner, language and video. Do not hardcode a lang
 
 ## How it starts
 
-The learner types `/earworm`, with or without a link. Never start working on an old course, and never suggest videos, unless the learner chooses that.
+The learner types `/earworm`, with or without a link.
+
+**Updates:** first run `LT update-check` (quiet, at most once a day). If it prints `"update": true`, start your first message with one line in the learner's language: "A new version of Earworm is out. Want me to update it? (your courses stay)". If they say yes, run its `update_command`, say in one line it is updated and the new version starts in the next chat, then carry on with this one. If they say no or ignore it, carry on and do not ask again in this chat. Never start working on an old course, and never suggest videos, unless the learner chooses that.
 - **"Fix lesson N" / a sentence the learner says is wrong**: see `reference/later.md`, "Fixing a reported mistake".
 - **A link came with `/earworm`:** that is a new course. Go to Step 1 (ask the level there if it is missing).
 - **No link, and course folders already exist** in `~/Documents/Earworm/` (any with `course.json`): your first message asks one question only. List up to 3 latest courses (title, language; mark one "not finished" when `state.json` is missing or not `done`) and offer:

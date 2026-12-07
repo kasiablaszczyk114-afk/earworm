@@ -104,16 +104,22 @@ The buttons and instructions of the game appear in your own language: English, P
 - **If YouTube stops giving captions for a while** (it happens after very many requests in a short time), Claude tells you. Wait a while, sometimes an hour, or switch network (a phone hotspot works). Courses you already have keep working.
 - **If a video can't load in the game,** you still play, without sound.
 
+## Updating
+
+Earworm checks for a new version once a day. When there is one, Claude asks whether to update it, and your courses stay as they are.
+
 ## Privacy
 
 - Your lessons live **inside the course link itself** (the part after `#`). Your browser never sends that part to any server, so nobody else sees your lessons.
 - The game page is a plain web page with no accounts, no tracking of its own and no ads. Your progress is saved only in your own browser. Videos play in YouTube's own player, which follows YouTube's privacy rules.
-- The skill talks only to YouTube (to find videos and read captions) and, if you connect it, to your own Notion.
+- The skill talks only to YouTube (to find videos and read captions), to GitHub once a day (to check for a new version of Earworm; it sends nothing about you) and, if you connect it, to your own Notion.
 
 ## Make it your own
 
 Earworm is free to use, change and share under the [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/) license: keep my name on it and link back here, and don't sell it or any version of it. The skill lives in the `earworm` folder: `SKILL.md` is what Claude follows, and the `scripts` folder does the work (captions, timing, word lists, checking the lessons). Ideas and fixes are welcome as issues or pull requests.
 
 ## Support
+
+If Earworm helps you learn, give it a ⭐ at the top of this page: it helps other learners find it.
 
 Earworm is free and will stay free. If you enjoyed it and want to support it, you can [buy me a coffee](https://buymeacoffee.com/katbla) ☕

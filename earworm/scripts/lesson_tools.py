@@ -840,6 +840,29 @@ def vocab(folder, level: str = "") -> dict:
             "how": "word · #rank in the language (1 = most common) · times in this video · lesson; only the level's frequency band; names and words taught in earlier courses of this language left out"}
 
 
+REPO = "https://github.com/kasiablaszczyk114-afk/earworm"
+UPDATE_CMD = ('T=$(mktemp -d) && git clone -q --depth 1 ' + REPO + '.git "$T" && rm -rf ~/.claude/skills/earworm '
+              '&& cp -R "$T/earworm" ~/.claude/skills/ && sh ~/.claude/skills/earworm/scripts/setup.sh')
+
+
+def update_check() -> dict:
+    """Compares this install's VERSION with the one on GitHub, at most once a day; stays quiet when offline."""
+    import time, urllib.request
+    local = (Path(__file__).resolve().parent.parent / "VERSION")
+    local = local.read_text().strip() if local.exists() else "0"
+    stamp = Path.home() / ".earworm" / "last_update_check"
+    if stamp.exists() and time.time() - stamp.stat().st_mtime < 86400:
+        return {"update": False, "local": local, "checked": "today already"}
+    try:
+        raw = REPO.replace("github.com", "raw.githubusercontent.com") + "/main/earworm/VERSION"
+        latest = urllib.request.urlopen(raw, timeout=4).read().decode().strip()
+    except Exception:
+        return {"update": False, "local": local, "checked": "offline"}
+    stamp.parent.mkdir(parents=True, exist_ok=True)
+    stamp.touch()
+    return {"update": latest > local, "local": local, "latest": latest, "update_command": UPDATE_CMD}
+
+
 def main() -> None:
     p = argparse.ArgumentParser()
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -852,7 +875,12 @@ def main() -> None:
     rt = sub.add_parser("retime"); rt.add_argument("folder")
     vc = sub.add_parser("vocab"); vc.add_argument("folder"); vc.add_argument("--level", default="")
     op = sub.add_parser("open"); op.add_argument("folder"); op.add_argument("--player-url", default=CONFIG["player_url"])
+    sub.add_parser("update-check")
     args = p.parse_args()
+
+    if args.cmd == "update-check":
+        print(json.dumps(update_check(), ensure_ascii=False, indent=1))
+        return
 
     if args.cmd == "validate":
         result = validate(load_lesson(args.lesson))
