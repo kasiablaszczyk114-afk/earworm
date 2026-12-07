@@ -53,7 +53,7 @@
  "p_window": "Ta część filmu: {from}–{to}.",
  "p_window_end": "To koniec tej części filmu.",
  "p_window_more": "Kiedy zechcesz, poproś Claude o kolejną część filmu.",
- "p_anki": "Pobierz fiszki",
+ "p_anki": "Eksportuj do Anki",
  "p_anki_hint": "W Anki: Plik → Importuj i wybierz pobrany plik.",
  "p_dig_see": "Kop",
  "p_notion": "Twoje słówka w Notion",

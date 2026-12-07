@@ -53,7 +53,7 @@
  "p_window": "Esta parte do vídeo: {from}–{to}.",
  "p_window_end": "Aqui termina esta parte do vídeo.",
  "p_window_more": "Quando quiser, peça ao Claude a próxima parte do vídeo.",
- "p_anki": "Baixar cartões",
+ "p_anki": "Exportar para o Anki",
  "p_anki_hint": "No Anki: Arquivo → Importar e escolha o arquivo baixado.",
  "p_dig_see": "Cavar",
  "p_notion": "Suas palavras no Notion",

@@ -53,7 +53,7 @@
  "p_window": "Cette partie de la vidéo : {from}–{to}.",
  "p_window_end": "C'est la fin de cette partie de la vidéo.",
  "p_window_more": "Quand tu veux, demande à Claude la partie suivante de la vidéo.",
- "p_anki": "Télécharger les cartes",
+ "p_anki": "Exporter vers Anki",
  "p_anki_hint": "Dans Anki : Fichier → Importer, puis choisis le fichier téléchargé.",
  "p_dig_see": "Creuser",
  "p_notion": "Tes mots dans Notion",

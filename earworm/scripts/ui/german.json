@@ -53,7 +53,7 @@
  "p_window": "Dieser Teil des Videos: {from}–{to}.",
  "p_window_end": "Hier endet dieser Teil des Videos.",
  "p_window_more": "Wenn du so weit bist, frag Claude nach dem nächsten Teil des Videos.",
- "p_anki": "Karteikarten laden",
+ "p_anki": "In Anki exportieren",
  "p_anki_hint": "In Anki: Datei → Importieren und die geladene Datei wählen.",
  "p_dig_see": "Graben",
  "p_notion": "Deine Wörter in Notion",

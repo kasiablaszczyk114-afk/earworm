@@ -53,7 +53,7 @@
  "p_window": "Questa parte del video: {from}–{to}.",
  "p_window_end": "Qui finisce questa parte del video.",
  "p_window_more": "Quando vuoi, chiedi a Claude la parte successiva del video.",
- "p_anki": "Scarica le flashcard",
+ "p_anki": "Esporta in Anki",
  "p_anki_hint": "In Anki: File → Importa e scegli il file scaricato.",
  "p_dig_see": "Scava",
  "p_notion": "Le tue parole su Notion",

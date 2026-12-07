@@ -53,7 +53,7 @@
  "p_window": "This part of the video: {from}–{to}.",
  "p_window_end": "That's the end of this part of the video.",
  "p_window_more": "Ask Claude for the next part of the video when you're ready.",
- "p_anki": "Get the flashcards",
+ "p_anki": "Export to Anki",
  "p_anki_hint": "In Anki: File → Import, then pick the downloaded file.",
  "p_dig_see": "Dig",
  "p_notion": "Your words in Notion",
