@@ -8,6 +8,7 @@ Prints JSON: candidates with title, channel, length and caption type. Only video
 """
 import argparse
 import json
+import time
 import re
 import sys
 import urllib.parse
@@ -99,7 +100,7 @@ def captions(video_id: str, lang: str):
 def main() -> None:
     p = argparse.ArgumentParser()
     p.add_argument("query")
-    p.add_argument("--max", type=int, default=8)
+    p.add_argument("--max", type=int, default=5)
     p.add_argument("--lang", default="")
     p.add_argument("--max-minutes", type=float, default=0.0)
     p.add_argument("--allow-unsure", action="store_true", help="also keep videos whose spoken language could not be confirmed")
@@ -126,17 +127,20 @@ def main() -> None:
     if not found:
         print(json.dumps({"error": "no_results", "message": "YouTube search gave no results. Try other search words; if that fails too, YouTube may be limiting this computer for a while: wait a while (sometimes an hour or more), or ask the learner to paste a link."}))
         sys.exit(2)
-    candidates, busy = [], 0
+    candidates, busy, checked = [], 0, 0
     for item in found:
         length = minutes(item["length"])
         if not item["length"] or (args.max_minutes and length > args.max_minutes) or length < 0.5:
             continue
         if not embeddable(item["video_id"]):
             continue
+        if checked:
+            time.sleep(1.5)  # spread the caption checks: many at once is what makes YouTube block this computer
+        checked += 1
         kind, spoken = captions(item["video_id"], args.lang)
         if kind == "busy":
             busy += 1
-            continue
+            break
         if kind and (spoken or args.allow_unsure or not args.lang):
             candidates.append({**item, "captions": kind, "spoken_language_confirmed": spoken})
         if len(candidates) >= args.max:
@@ -145,7 +149,7 @@ def main() -> None:
         print(json.dumps({"error": "youtube_busy", "message": "YouTube is not giving captions to this computer right now (too many requests in a short time). Wait a while (sometimes an hour or more) and try again, or use another network (for example a phone hotspot)."}))
         sys.exit(2)
     candidates.sort(key=lambda c: c["captions"] != "written by a person")
-    print(json.dumps({"query": args.query, "checked": len(found), "candidates": candidates}, ensure_ascii=False, indent=1))
+    print(json.dumps({"query": args.query, "checked": len(found), "candidates": candidates, **({"youtube_busy": True} if busy else {})}, ensure_ascii=False, indent=1))
 
 
 if __name__ == "__main__":

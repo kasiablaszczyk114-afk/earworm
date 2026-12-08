@@ -84,6 +84,42 @@ def word_times(tracks, chosen, start: float, end: float) -> list:
     return found
 
 
+BUSY = ("RequestBlocked", "IpBlocked", "TooManyRequests")
+BUSY_MSG = "YouTube is not giving captions to this computer right now (too many requests in a short time). Wait a while (sometimes an hour or more) and try again, or use another network (for example a phone hotspot)."
+CACHE = Path.home() / ".earworm" / "cache"
+
+
+def cache_file(vid: str, start: float, minutes: float) -> Path:
+    return CACHE / f"{vid}-{start:g}-{minutes:g}.json"
+
+
+def from_cache(vid: str, lang: str, start: float, minutes: float):
+    """Captions fetched in the last day (e.g. while checking suggestions), so choosing that video asks YouTube nothing again."""
+    import time
+    path = cache_file(vid, start, minutes)
+    try:
+        if time.time() - path.stat().st_mtime > 86400:
+            return None
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except Exception:
+        return None
+    if lang and data["result"]["language_code"].lower().split("-")[0] != lang.lower().split("-")[0]:
+        return None
+    return data
+
+
+def retry_busy(call):
+    """YouTube's 'too many requests' often lifts within a minute: wait once, then try again."""
+    import time
+    try:
+        return call()
+    except Exception as error:
+        if type(error).__name__ not in BUSY:
+            raise
+        time.sleep(45)
+        return call()
+
+
 def out(data: dict) -> None:
     print(json.dumps(data, ensure_ascii=False, indent=1))
     sys.exit(0 if "error" not in data else 2)
@@ -104,6 +140,21 @@ def main() -> None:
     except ValueError as error:
         out({"error": "bad_link", "message": str(error)})
 
+    def finish(result: dict, words: list) -> None:
+        saved = None
+        if words and not args.head and not args.sample:
+            folder = Path.home() / "Documents" / "Earworm" / vid
+            folder.mkdir(parents=True, exist_ok=True)
+            (folder / "words.json").write_text(json.dumps({"lang": result["language_code"], "words": words}, ensure_ascii=False), encoding="utf-8")
+            saved = str(folder / "words.json")
+        lines = result["lines"]
+        out({**result, "word_times": saved,
+             "lines": lines[: args.head] if args.head else ([lines[round(i * (len(lines) - 1) / max(1, args.sample - 1))] for i in range(min(args.sample, len(lines)))] if args.sample else lines)})
+
+    hit = from_cache(vid, args.lang or "", args.start, args.minutes)
+    if hit:
+        finish(hit["result"], hit["words"])
+
     if embeddable(vid) is False:
         out({"error": "not_embeddable", "message": "This video cannot play inside the game (its owner allows it only on YouTube, or it has an age limit, is blocked in this country or is private). Choose another video.", "video_id": vid})
 
@@ -111,12 +162,12 @@ def main() -> None:
 
     def tracks_of():
         try:
-            return list(YouTubeTranscriptApi().list(vid))
+            return retry_busy(lambda: list(YouTubeTranscriptApi().list(vid)))
         except Exception as error:
             if type(error).__name__ not in NET_ERRORS:
                 raise
             ytnet.force()
-            return list(YouTubeTranscriptApi().list(vid))
+            return retry_busy(lambda: list(YouTubeTranscriptApi().list(vid)))
 
     try:
         tracks = tracks_of()
@@ -127,10 +178,8 @@ def main() -> None:
         reason = {
             "TranscriptsDisabled": "This video has captions turned off.",
             "VideoUnavailable": "This video is unavailable or private.",
-            "RequestBlocked": "YouTube is not giving captions to this computer right now (too many requests in a short time). Wait a while (sometimes an hour or more) and try again, or use another network (for example a phone hotspot).",
-            "IpBlocked": "YouTube is not giving captions to this computer right now (too many requests in a short time). Wait a while (sometimes an hour or more) and try again, or use another network (for example a phone hotspot).",
-        }.get(name, f"YouTube would not give the captions ({name}).")
-        out({"error": "no_captions", "message": reason, "video_id": vid})
+        }.get(name, BUSY_MSG if name in BUSY else f"YouTube would not give the captions ({name}).")
+        out({"error": "youtube_busy" if name in BUSY else "no_captions", "message": reason, "video_id": vid})
 
     available = [{"code": t.language_code, "name": t.language.replace(" (auto-generated)", ""), "auto_generated": bool(t.is_generated)} for t in tracks]
     if not available:
@@ -152,15 +201,13 @@ def main() -> None:
         out({"error": "unsupported_language", "message": UNSUPPORTED_MSG, "language_code": chosen.language_code, "video_id": vid})
 
     try:
-        snippets = chosen.fetch()
+        snippets = retry_busy(chosen.fetch)
     except Exception as error:
         name = type(error).__name__
         if name in NET_ERRORS:
             out({"error": "no_connection", "message": NO_CONNECTION, "video_id": vid})
-        busy = name in ("RequestBlocked", "IpBlocked", "TooManyRequests")
-        out({"error": "youtube_busy" if busy else "no_captions",
-             "message": "YouTube is not giving captions to this computer right now (too many requests in a short time). Wait a while (sometimes an hour or more) and try again, or use another network (for example a phone hotspot)." if busy else f"YouTube would not give the captions ({name}).",
-             "video_id": vid})
+        busy = name in BUSY
+        out({"error": "youtube_busy" if busy else "no_captions", "message": BUSY_MSG if busy else f"YouTube would not give the captions ({name}).", "video_id": vid})
     end_limit = args.start + args.minutes * 60
     words = word_times(tracks, chosen, args.start, end_limit)
     lines = []
@@ -181,13 +228,7 @@ def main() -> None:
     music = sum(1 for n in bins.values() if n >= 2) / max(1, int(window // 10))
     talk = sorted(t for t, w in words if not TAG.search(w)) if words else []
     spoken = sum(min(b - a, 3.0) for a, b in zip(talk, talk[1:])) if talk else sum(l["end"] - l["start"] for l in lines if TAG.sub("", l["text"]).strip())
-    saved = None
-    if words and not args.head and not args.sample:
-        folder = Path.home() / "Documents" / "Earworm" / vid
-        folder.mkdir(parents=True, exist_ok=True)
-        (folder / "words.json").write_text(json.dumps({"lang": chosen.language_code, "words": words}, ensure_ascii=False), encoding="utf-8")
-        saved = str(folder / "words.json")
-    out({
+    result = {
         "video_id": vid,
         "title": title_of(vid),
         "language_code": chosen.language_code,
@@ -198,9 +239,14 @@ def main() -> None:
         "speech_share": round(min(1.0, spoken / window), 2),
         "sound_tags": tags,
         "music_share": round(min(1.0, music), 2),
-        "word_times": saved,
-        "lines": lines[: args.head] if args.head else ([lines[round(i * (len(lines) - 1) / max(1, args.sample - 1))] for i in range(min(args.sample, len(lines)))] if args.sample else lines),
-    })
+        "lines": lines,
+    }
+    try:
+        CACHE.mkdir(parents=True, exist_ok=True)
+        cache_file(vid, args.start, args.minutes).write_text(json.dumps({"result": result, "words": words}, ensure_ascii=False), encoding="utf-8")
+    except OSError:
+        pass
+    finish(result, words)
 
 
 if __name__ == "__main__":
