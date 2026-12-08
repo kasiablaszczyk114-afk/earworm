@@ -129,6 +129,10 @@ def check_bonus(lesson: dict) -> list:
     return out
 
 
+def norm_tok(x: str) -> str:
+    return re.sub(r"[^\w]", "", x.lower())
+
+
 def validate(lesson: dict) -> dict:
     problems, warnings = [], []
     sentences = lesson.get("sentences", [])
@@ -251,6 +255,24 @@ def validate(lesson: dict) -> dict:
     if len(seen) != len(set(seen)):
         problems.append("A word is listed twice.")
 
+    compose = lesson.get("compose")
+    if not isinstance(compose, dict) or not compose.get("examples"):
+        warnings.append("No `compose`: the learner gets no 'make your own sentence' task after the third game (see SKILL.md, Compose).")
+    else:
+        ex = [e for e in compose["examples"] if isinstance(e, dict) and e.get("text") and e.get("translation")]
+        if len(ex) != 3:
+            problems.append("`compose.examples` needs exactly 3 items, each with text and translation.")
+        beginner = str(level).upper()[:2] in ("A0", "A1", "A2")
+        if not beginner and not compose.get("task"):
+            problems.append("B1 and up: `compose.task` is the sentence to say, in the learner's language; examples[0] is its answer.")
+        if beginner and compose.get("task"):
+            problems.append("A0–A2: leave `compose.task` empty; the learner makes a free sentence from the lesson's words.")
+        known = {norm_tok(x) for t in [passage] + [w.get("term", "") for w in lesson.get("words", [])] for x in tokens(t)}
+        for e in ex:
+            tk = [norm_tok(x) for x in tokens(e["text"])]
+            new = [x for x in tk if x and x not in known]
+            if tk and len(new) / len(tk) > 0.2:
+                warnings.append(f"compose example uses words not in this lesson: {', '.join(new)} ({e['text']!r}); keep at least 80% from the lesson.")
     return {"ok": not problems, "problems": problems, "warnings": warnings}
 
 
@@ -397,6 +419,11 @@ def lesson_data(lesson: dict, mode: str = "") -> dict:
         data["B"] = [{k: v for k, v in {"k": b["kind"], "e": b.get("emoji", ""), "b": b.get("badge", ""), "n": b.get("name", ""), "t": b.get("note", ""),
                       "o": b.get("options", [])[:3], "h": b.get("hints", [])[:3], "p": b.get("puzzle", ""), "q": b.get("search", ""),
                       "la": b.get("lat"), "lo": b.get("lng")}.items() if v not in ("", [], None)} for b in bonus[:6]]
+    compose = lesson.get("compose")
+    if isinstance(compose, dict):
+        ex = [[e["text"], e["translation"]] for e in compose.get("examples", [])[:3] if isinstance(e, dict) and e.get("text") and e.get("translation")]
+        if ex:
+            data["Y"] = [compose.get("task", "") or "", ex]
     if mode:
         data["m"] = mode
     return data
@@ -434,10 +461,12 @@ def encode_course(lessons: list, mode: str = "") -> str:
         entry = {"n": d["n"], "i": rng, "w": d["w"]}
         if d.get("R"):
             entry["R"] = d["R"]
+        if d.get("Y"):
+            entry["Y"] = d["Y"]
         course.append(entry)
         if d.get("T") and not data.get("T"):
             data["T"] = d["T"]
-    for k in ("s", "X", "w", "R", "n"):
+    for k in ("s", "X", "w", "R", "n", "Y"):
         data.pop(k, None)
     data["s"], data["K"] = rows[:800], course
     return pack(data)
@@ -598,9 +627,25 @@ def anki_model(lang: str, ui: dict, deck_id: int, now: int) -> dict:
         "flds": [{"name": n, "ord": i, "sticky": False, "rtl": False, "font": "Arial", "size": 20, "media": []} for i, n in enumerate(["Word", "Meaning", "Note", "Example", "ExampleMeaning"])],
         "tmpls": [tmpl(ui["p_anki_c1"], 0, f'<div class="w">{{{{Word}}}}</div>{say("Word")}', f'{{{{FrontSide}}}}<hr id="answer"><div class="m">{{{{Meaning}}}}</div>{note}{ex}'),
                   tmpl(ui["p_anki_c2"], 1, f'<div class="m">{{{{Meaning}}}}</div><div class="ask">{ui["p_anki_ask"]}</div>', f'{{{{FrontSide}}}}<hr id="answer"><div class="w">{{{{Word}}}}</div>{say("Word")}{note}{ex}')],
-        "css": ".card{font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;font-size:22px;text-align:center;color:#15153a;background:#fff;padding:12px}.w{font-size:34px;font-weight:700}.m{font-size:26px;color:#090dd6}.ask{margin-top:14px;font-size:16px;color:#8a8aa3}.n{margin:18px auto 0;max-width:560px;font-size:17px;color:#55556e;line-height:1.4}.ex{margin:18px auto 0;max-width:560px;padding:12px 16px;border-radius:12px;background:#f4f3ff;font-size:19px}.exm{margin-top:6px;font-size:16px;color:#6b6b8a}.nightMode .card,.card.nightMode{background:#1e1e2a;color:#eee}.nightMode .ex{background:#2a2a3d}",
+        "css": ".card{font-family:-apple-system,\"Segoe UI\",Roboto,Arial,sans-serif;font-size:20px;line-height:1.4;text-align:center;color:#17173a;background:#faf9f6;padding:28px 18px}.w{font-size:36px;font-weight:700;letter-spacing:-.01em;line-height:1.25;max-width:640px;margin:0 auto}.m{font-size:23px;font-weight:600;color:#2f3ee0;max-width:620px;margin:0 auto}.ask{margin-top:12px;font-size:15px;color:#8b8ba3}hr#answer{width:56px;border:0;border-top:2px solid #e3e1ee;margin:22px auto}.n{margin:14px auto 0;max-width:560px;font-size:16px;color:#5d5d78}.ex{margin:22px auto 0;max-width:560px;padding:14px 18px;border-radius:14px;background:#efeefa;font-size:18px}.exm{margin-top:6px;font-size:15px;color:#6e6e8c}.replay-button{display:inline-block;margin:10px 0 0;vertical-align:middle}.replay-button svg{width:30px;height:30px}.replay-button svg circle{fill:#2f3ee0;stroke:none}.replay-button svg path{fill:#fff;stroke:none}.card.nightMode,.nightMode .card{background:#1c1c25;color:#f1f1f6}.nightMode .m{color:#a7b0ff}.nightMode .ask,.nightMode .exm{color:#9a9ab3}.nightMode .n{color:#b9b9cc}.nightMode .ex{background:#272736}.nightMode hr#answer{border-top-color:#33334a}.nightMode .replay-button svg circle{fill:#a7b0ff}.nightMode .replay-button svg path{fill:#1c1c25}",
         "req": [[0, "any", [0]], [1, "any", [1]]],
     }
+
+
+def _easy_first(notes: list) -> list:
+    """Each next card brings in as few new words as possible, so words come before the sentences they build (same as the game page)."""
+    wt = lambda x: list(dict.fromkeys(y for y in re.findall(r"[^\W_]+", x.lower()) if not y.isdigit()))
+    rest = [(i, f, tags, wt(f[0]), sent) for i, (f, tags, sent) in enumerate(notes)]
+    known, out = set(), []
+    while rest:
+        def key(r):
+            c = sum(1 for x in r[3] if x not in known)
+            return (1 if c else 0, c, 1 if r[4] else 0, len(r[3]), r[0])
+        r = min(rest, key=key)
+        rest.remove(r)
+        known.update(r[3])
+        out.append((r[1], r[2]))
+    return out
 
 
 def anki(folder: str, out_file: str) -> dict:
@@ -628,11 +673,12 @@ def anki(folder: str, out_file: str) -> dict:
         for w in lesson.get("words", []):
             if w["term"].lower() not in seen:
                 seen.add(w["term"].lower())
-                notes.append(([w["term"], w["translation"], w.get("note", ""), w.get("example", ""), w.get("example_translation") or by_text.get(w.get("example", ""), "")], tags))
+                notes.append(([w["term"], w["translation"], w.get("note", ""), w.get("example", ""), w.get("example_translation") or by_text.get(w.get("example", ""), "")], tags, False))
         for s_ in lesson["sentences"]:
             if len(tokens(s_["text"])) >= 2 and s_.get("translation") and s_["text"].lower() not in seen:
                 seen.add(s_["text"].lower())
-                notes.append(([s_["text"], s_["translation"], "", "", ""], tags))
+                notes.append(([s_["text"], s_["translation"], "", "", ""], tags, True))
+    notes = _easy_first(notes)
     deck = lambda i, name: {"id": i, "name": name, "collapsed": False, "browserCollapsed": False, "conf": 1, "desc": "", "dyn": 0, "extendNew": 0, "extendRev": 50, "mod": now, "usn": -1, "lrnToday": [0, 0], "newToday": [0, 0], "revToday": [0, 0], "timeToday": [0, 0]}
     dconf = {"1": {"id": 1, "name": "Default", "autoplay": True, "replayq": True, "timer": 0, "maxTaken": 60, "mod": 0, "usn": 0, "dyn": False,
                    "new": {"bury": True, "delays": [1, 10], "initialFactor": 2500, "ints": [1, 4, 7], "order": 1, "perDay": 20, "separate": True},

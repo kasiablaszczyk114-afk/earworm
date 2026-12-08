@@ -176,5 +176,17 @@
  "p_secret_lie": "Sekretna gra: dwie prawdy, jedno kłamstwo. Które zdanie jest zmyślone?",
  "p_secret_miss": "Prawie! Oto odpowiedź:",
  "p_go_streetview": "Zobacz to miejsce w Street View",
- "p_go_song": "Posłuchaj na YouTube"
+ "p_go_song": "Posłuchaj na YouTube",
+ "p_sum_title": "Lekcja {n}: Twoje słówka",
+ "p_sum_line": "Znasz {k} z {n} słówek. Te ze znakiem ↺ wrócą następnym razem.",
+ "p_sum_again": "powtórz",
+ "p_compose_free": "Ułóż własne zdanie z nowych słówek",
+ "p_compose_task": "Spróbuj powiedzieć to w języku, którego się uczysz:",
+ "p_compose_ph": "Napisz tu swoje zdanie…",
+ "p_compose_show": "Pokaż przykłady",
+ "p_compose_ex": "Zdania, które możesz ułożyć z tych słówek",
+ "p_compose_model": "Jak można to powiedzieć",
+ "p_compose_check": "Skopiuj i sprawdź w Claude",
+ "p_compose_copied": "Skopiowane! Wklej to do Claude, a sprawdzi Twoje zdanie.",
+ "p_compose_claude": "/earworm sprawdź moje zdanie: {s}"
 }

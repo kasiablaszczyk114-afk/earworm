@@ -176,5 +176,17 @@
  "p_secret_lie": "Geheimes Spiel: zwei Wahrheiten, eine Lüge. Welcher Satz ist erfunden?",
  "p_secret_miss": "Fast! Hier ist die Antwort:",
  "p_go_streetview": "Diesen Ort in Street View ansehen",
- "p_go_song": "Auf YouTube anhören"
+ "p_go_song": "Auf YouTube anhören",
+ "p_sum_title": "Das hast du in Lektion {n} gelernt",
+ "p_sum_line": "Du kannst {k} von {n} Wörtern. Die mit ↺ kommen beim nächsten Mal wieder.",
+ "p_sum_again": "nochmal",
+ "p_compose_free": "Bilde einen eigenen Satz mit den neuen Wörtern",
+ "p_compose_task": "Versuch, das in der Sprache zu sagen, die du lernst:",
+ "p_compose_ph": "Schreib hier deinen Satz…",
+ "p_compose_show": "Beispiele zeigen",
+ "p_compose_ex": "Sätze, die du mit diesen Wörtern bilden kannst",
+ "p_compose_model": "So könntest du es sagen",
+ "p_compose_check": "Kopieren und mit Claude prüfen",
+ "p_compose_copied": "Kopiert! Füge es bei Claude ein, und Claude prüft deinen Satz.",
+ "p_compose_claude": "/earworm prüf meinen Satz: {s}"
 }

@@ -176,5 +176,17 @@
  "p_secret_lie": "Jeu secret : deux vérités, un mensonge. Quelle phrase est inventée ?",
  "p_secret_miss": "Presque ! Voici la réponse :",
  "p_go_streetview": "Voir ce lieu dans Street View",
- "p_go_song": "Écouter sur YouTube"
+ "p_go_song": "Écouter sur YouTube",
+ "p_sum_title": "Ce que tu as appris dans la leçon {n}",
+ "p_sum_line": "Tu connais {k} mots sur {n}. Ceux marqués ↺ reviendront la prochaine fois.",
+ "p_sum_again": "à revoir",
+ "p_compose_free": "Fais ta propre phrase avec les nouveaux mots",
+ "p_compose_task": "Essaie de dire ceci dans la langue que tu apprends :",
+ "p_compose_ph": "Écris ta phrase ici…",
+ "p_compose_show": "Voir des exemples",
+ "p_compose_ex": "Des phrases que tu peux faire avec ces mots",
+ "p_compose_model": "Comment tu pourrais le dire",
+ "p_compose_check": "Copier et vérifier avec Claude",
+ "p_compose_copied": "Copié ! Colle-le dans Claude et il vérifiera ta phrase.",
+ "p_compose_claude": "/earworm vérifie ma phrase : {s}"
 }

@@ -176,5 +176,17 @@
  "p_secret_lie": "Jogo secreto: duas verdades, uma mentira. Qual frase é inventada?",
  "p_secret_miss": "Quase! Esta é a resposta:",
  "p_go_streetview": "Ver este lugar no Street View",
- "p_go_song": "Ouvir no YouTube"
+ "p_go_song": "Ouvir no YouTube",
+ "p_sum_title": "O que você aprendeu na lição {n}",
+ "p_sum_line": "Você sabe {k} de {n} palavras. As marcadas com ↺ voltam da próxima vez.",
+ "p_sum_again": "revisar",
+ "p_compose_free": "Faça sua própria frase com as palavras novas",
+ "p_compose_task": "Tente dizer isto no idioma que você está aprendendo:",
+ "p_compose_ph": "Escreva sua frase aqui…",
+ "p_compose_show": "Ver exemplos",
+ "p_compose_ex": "Frases que você pode fazer com estas palavras",
+ "p_compose_model": "Como você poderia dizer",
+ "p_compose_check": "Copiar e verificar com o Claude",
+ "p_compose_copied": "Copiado! Cole no Claude e ele vai verificar sua frase.",
+ "p_compose_claude": "/earworm verifique minha frase: {s}"
 }

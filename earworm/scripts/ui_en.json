@@ -176,5 +176,17 @@
  "p_secret_lie": "Secret game: two truths, one lie. Which one is made up?",
  "p_secret_miss": "Almost! Here's the answer:",
  "p_go_streetview": "See this place in Street View",
- "p_go_song": "Listen on YouTube"
+ "p_go_song": "Listen on YouTube",
+ "p_sum_title": "What you learned in lesson {n}",
+ "p_sum_line": "You know {k} of {n} words. The ones marked ↺ come back next time.",
+ "p_sum_again": "again",
+ "p_compose_free": "Make your own sentence with the new words",
+ "p_compose_task": "Try to say this in the language you're learning:",
+ "p_compose_ph": "Write your sentence here…",
+ "p_compose_show": "Show examples",
+ "p_compose_ex": "Sentences you could make with these words",
+ "p_compose_model": "How you could say it",
+ "p_compose_check": "Copy and check with Claude",
+ "p_compose_copied": "Copied! Paste it into Claude and it will check your sentence.",
+ "p_compose_claude": "/earworm check my sentence: {s}"
 }
