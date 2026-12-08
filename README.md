@@ -23,7 +23,7 @@ This is how I learn languages, and it took me to real conversations in 5 of them
 
 ## See it in action
 
-https://github.com/user-attachments/assets/27679398-905d-4bf1-90ce-48f8ba025964
+https://github.com/user-attachments/assets/aae4d5b0-d09c-4df7-a97c-0c4c61268de6
 
 
 ## What you get
