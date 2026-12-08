@@ -563,37 +563,107 @@ def rows(folder) -> dict:
     return {"lesson_column": c["lesson"], "word_column": c["word"], "order_column": c["order"], "lesson_options": options, "rows": out}
 
 
+def _h32(text: str) -> int:
+    """FNV-1a over code points, the same as the player, so both exports give the same deck, note type and notes."""
+    x = 2166136261
+    for ch in text:
+        x = ((x ^ ord(ch)) * 16777619) & 0xFFFFFFFF
+    return x
+
+
+def _b36(n: int) -> str:
+    digits = "0123456789abcdefghijklmnopqrstuvwxyz"
+    out = ""
+    while True:
+        n, r = divmod(n, 36)
+        out = digits[r] + out
+        if not n:
+            return out
+
+
+def _anki_id(text: str) -> int:
+    return 1000000000000 + _h32(text) % 900000000000
+
+
+def anki_model(lang: str, ui: dict, deck_id: int, now: int) -> dict:
+    """Note type with two cards (understand / say it); Anki reads the target language aloud with the device's voice. Mirrors ankiDeck() in the player."""
+    tts = lang.replace("-", "_")
+    say = (lambda f: f"{{{{tts {tts}:{f}}}}}") if tts else (lambda f: "")
+    ex = '{{#Example}}<div class="ex"><div class="exw">{{Example}}</div><div class="exm">{{ExampleMeaning}}</div></div>' + say("Example") + "{{/Example}}"
+    note = '{{#Note}}<div class="n">{{Note}}</div>{{/Note}}'
+    tmpl = lambda name, ord_, q, a: {"name": name, "ord": ord_, "qfmt": q, "afmt": a, "did": None, "bqfmt": "", "bafmt": "", "bfont": "", "bsize": 0}
+    return {
+        "id": _anki_id("earworm-model-v1-" + tts), "name": "Earworm " + lang, "type": 0, "mod": now, "usn": -1, "sortf": 0, "did": deck_id, "tags": [], "vers": [], "latexsvg": False,
+        "latexPre": "\\documentclass[12pt]{article}\n\\special{papersize=3in,5in}\n\\usepackage[utf8]{inputenc}\n\\usepackage{amssymb,amsmath}\n\\pagestyle{empty}\n\\setlength{\\parindent}{0in}\n\\begin{document}\n", "latexPost": "\\end{document}",
+        "flds": [{"name": n, "ord": i, "sticky": False, "rtl": False, "font": "Arial", "size": 20, "media": []} for i, n in enumerate(["Word", "Meaning", "Note", "Example", "ExampleMeaning"])],
+        "tmpls": [tmpl(ui["p_anki_c1"], 0, f'<div class="w">{{{{Word}}}}</div>{say("Word")}', f'{{{{FrontSide}}}}<hr id="answer"><div class="m">{{{{Meaning}}}}</div>{note}{ex}'),
+                  tmpl(ui["p_anki_c2"], 1, f'<div class="m">{{{{Meaning}}}}</div><div class="ask">{ui["p_anki_ask"]}</div>', f'{{{{FrontSide}}}}<hr id="answer"><div class="w">{{{{Word}}}}</div>{say("Word")}{note}{ex}')],
+        "css": ".card{font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;font-size:22px;text-align:center;color:#15153a;background:#fff;padding:12px}.w{font-size:34px;font-weight:700}.m{font-size:26px;color:#090dd6}.ask{margin-top:14px;font-size:16px;color:#8a8aa3}.n{margin:18px auto 0;max-width:560px;font-size:17px;color:#55556e;line-height:1.4}.ex{margin:18px auto 0;max-width:560px;padding:12px 16px;border-radius:12px;background:#f4f3ff;font-size:19px}.exm{margin-top:6px;font-size:16px;color:#6b6b8a}.nightMode .card,.card.nightMode{background:#1e1e2a;color:#eee}.nightMode .ex{background:#2a2a3d}",
+        "req": [[0, "any", [0]], [1, "any", [1]]],
+    }
+
+
 def anki(folder: str, out_file: str) -> dict:
+    """The whole video as one Anki deck (.apkg): every word and sentence, both directions, read aloud by Anki."""
     import html
-    esc = lambda x: html.escape(str(x), quote=False)
-    rows_, seen = [], set()
-    for path in lesson_files(folder):
-        lesson = load_lesson(path)
-        tag = f"earworm {lesson['video_id']} lesson-{lesson['number']}"
-        vid = lesson["video_id"]
-
-        def link(text):
-            for s in lesson["sentences"]:
-                if contains(s["text"], " ".join(tokens(text)[:3])):
-                    return f'<a href="https://www.youtube.com/watch?v={vid}&t={int(s["start"])}s">▶ hear it in the video</a>'
-            return ""
-
+    import os
+    import sqlite3
+    import tempfile
+    import time
+    import zipfile
+    clean = lambda x: html.escape(re.sub(r"[\t\r\n\x1f]+", " ", str(x or "")).strip(), quote=False)
+    lessons = [load_lesson(p) for p in lesson_files(folder)]
+    if not lessons:
+        raise SystemExit("No lessons in " + folder)
+    first, now_ms = lessons[0], int(time.time() * 1000)
+    now, vid = now_ms // 1000, first["video_id"]
+    title = re.sub(r"\s+", " ", str(first.get("title") or vid).replace("::", ":")).strip()[:80]
+    deck_name = "Earworm::" + title
+    deck_id = _anki_id("earworm-deck-" + deck_name)
+    model = anki_model(first.get("language_tag", ""), first["ui"], deck_id, now)
+    notes, seen = [], set()
+    for lesson in lessons:
+        tags = ["earworm", re.sub(r"[^\w-]", "", vid), f"lesson-{lesson['number']}"]
+        by_text = {s["text"]: s.get("translation", "") for s in lesson["sentences"] + lesson["_others"]}
         for w in lesson.get("words", []):
-            key = w["term"].lower()
-            if key not in seen:
-                seen.add(key)
-                # caption text is written by strangers and Anki runs card HTML: escape it, keep only our own markup
-                extra = f"{esc(w.get('example', ''))}<br>{esc(w.get('example_translation', ''))}<br>{link(w.get('example', ''))}"
-                rows_.append([esc(w["term"]), esc(w["translation"]), extra, tag])
-        for s in lesson["sentences"]:
-            key = s["text"].lower()
-            if key not in seen and len(tokens(s["text"])) >= 3:
-                seen.add(key)
-                rows_.append([esc(s["text"]), esc(s["translation"]), f'<a href="https://www.youtube.com/watch?v={vid}&t={int(s["start"])}s">▶ hear it in the video</a>', tag])
-    with open(out_file, "w", encoding="utf-8", newline="") as handle:
-        handle.write("#separator:tab\n#html:true\n#tags column:4\n")
-        csv.writer(handle, delimiter="\t").writerows(rows_)
-    return {"file": out_file, "cards": len(rows_)}
+            if w["term"].lower() not in seen:
+                seen.add(w["term"].lower())
+                notes.append(([w["term"], w["translation"], w.get("note", ""), w.get("example", ""), w.get("example_translation") or by_text.get(w.get("example", ""), "")], tags))
+        for s_ in lesson["sentences"]:
+            if len(tokens(s_["text"])) >= 2 and s_.get("translation") and s_["text"].lower() not in seen:
+                seen.add(s_["text"].lower())
+                notes.append(([s_["text"], s_["translation"], "", "", ""], tags))
+    deck = lambda i, name: {"id": i, "name": name, "collapsed": False, "browserCollapsed": False, "conf": 1, "desc": "", "dyn": 0, "extendNew": 0, "extendRev": 50, "mod": now, "usn": -1, "lrnToday": [0, 0], "newToday": [0, 0], "revToday": [0, 0], "timeToday": [0, 0]}
+    dconf = {"1": {"id": 1, "name": "Default", "autoplay": True, "replayq": True, "timer": 0, "maxTaken": 60, "mod": 0, "usn": 0, "dyn": False,
+                   "new": {"bury": True, "delays": [1, 10], "initialFactor": 2500, "ints": [1, 4, 7], "order": 1, "perDay": 20, "separate": True},
+                   "lapse": {"delays": [10], "leechAction": 0, "leechFails": 8, "minInt": 1, "mult": 0},
+                   "rev": {"bury": True, "ease4": 1.3, "fuzz": 0.05, "ivlFct": 1, "maxIvl": 36500, "minSpace": 1, "perDay": 200}}}
+    conf = {"activeDecks": [1], "curDeck": 1, "newSpread": 0, "collapseTime": 1200, "timeLim": 0, "estTimes": True, "dueCounts": True, "curModel": str(model["id"]), "nextPos": 1, "sortType": "noteFld", "sortBackwards": False, "addToCur": True}
+    with tempfile.TemporaryDirectory() as tmp:
+        db_path = os.path.join(tmp, "collection.anki2")
+        db = sqlite3.connect(db_path)
+        db.executescript("""
+CREATE TABLE col (id integer primary key, crt integer not null, mod integer not null, scm integer not null, ver integer not null, dty integer not null, usn integer not null, ls integer not null, conf text not null, models text not null, decks text not null, dconf text not null, tags text not null);
+CREATE TABLE notes (id integer primary key, guid text not null, mid integer not null, mod integer not null, usn integer not null, tags text not null, flds text not null, sfld integer not null, csum integer not null, flags integer not null, data text not null);
+CREATE TABLE cards (id integer primary key, nid integer not null, did integer not null, ord integer not null, mod integer not null, usn integer not null, type integer not null, queue integer not null, due integer not null, ivl integer not null, factor integer not null, reps integer not null, lapses integer not null, left integer not null, odue integer not null, odid integer not null, flags integer not null, data text not null);
+CREATE TABLE revlog (id integer primary key, cid integer not null, usn integer not null, ease integer not null, ivl integer not null, lastIvl integer not null, factor integer not null, time integer not null, type integer not null);
+CREATE TABLE graves (usn integer not null, oid integer not null, type integer not null);""")
+        db.execute("INSERT INTO col VALUES (1,?,?,?,11,0,0,0,?,?,?,?,'{}')", (now - 86400, now_ms, now_ms, json.dumps(conf), json.dumps({str(model["id"]): model}), json.dumps({"1": deck(1, "Default"), str(deck_id): deck(deck_id, deck_name)}), json.dumps(dconf)))
+        nid = cid = now_ms
+        for due, (fields, tags) in enumerate(notes, 1):
+            f = [clean(x) for x in fields]
+            nid += 1
+            guid = "ew" + _b36(_h32(str(vid) + "|" + fields[0])) + _b36(_h32(fields[0] + "|" + str(vid)))
+            db.execute("INSERT INTO notes VALUES (?,?,?,?,-1,?,?,?,0,0,'')", (nid, guid, model["id"], now, " " + " ".join(tags) + " ", "\x1f".join(f), f[0]))
+            for ord_ in (0, 1):
+                cid += 1
+                db.execute("INSERT INTO cards VALUES (?,?,?,?,?,-1,0,0,?,0,0,0,0,0,0,0,0,'')", (cid, nid, deck_id, ord_, now, due))
+        db.commit()
+        db.close()
+        with zipfile.ZipFile(out_file, "w", zipfile.ZIP_DEFLATED) as z:
+            z.write(db_path, "collection.anki2")
+            z.writestr("media", "{}")
+    return {"file": out_file, "notes": len(notes), "cards": 2 * len(notes), "deck": deck_name}
 
 
 def labels(native: str) -> dict:
@@ -920,7 +990,7 @@ def main() -> None:
     if args.cmd == "retime":
         print(json.dumps(retime(args.folder), ensure_ascii=False))
     if args.cmd == "anki":
-        print(json.dumps(anki(args.folder, args.out or str(Path(args.folder) / "earworm-anki.txt")), ensure_ascii=False))
+        print(json.dumps(anki(args.folder, args.out or str(Path(args.folder) / "earworm-anki.apkg")), ensure_ascii=False))
 
 
 if __name__ == "__main__":

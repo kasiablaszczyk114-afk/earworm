@@ -9,7 +9,7 @@ A course covers one 10-minute part. Run `transcript.py` with `--start 600` for p
 The learner pastes sentences they wrote. Say what is right, correct what is wrong, and explain why in their own language. Never call a sentence wrong only because you would have said it differently. Add real mistakes (word or structure, correction) to `mistakes.json` in the work folder.
 
 ## "Export to Anki"
-Every game's result screen already has a "Download for Anki" button. For the whole video at once: run `lesson_tools.py anki ~/Documents/Earworm/<video_id>` and tell them: in Anki, File → Import, choose `earworm-anki.txt`, press Import.
+The course's start screen and every game's result screen already have an "Export to Anki" button (one lesson). For the whole video at once: run `lesson_tools.py anki ~/Documents/Earworm/<video_id>` and tell them: double-click `earworm-anki.apkg` (or in Anki: File → Import). It is a ready deck "Earworm::<video title>": every word and sentence in both directions (understand / say it), the word's sentence from the video on its card, and Anki reads the target language aloud with the device's voice. If it stays silent, the device has no voice for that language yet (Windows: Settings → Time & language → Speech → add the voice). Importing again or another lesson's file adds only new cards, never duplicates.
 
 ## Fixing a reported mistake
 The learner names a lesson and a sentence (or pastes it) and says what they think is wrong. Find the course from the sentence if they give no video.

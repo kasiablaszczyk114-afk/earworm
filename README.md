@@ -85,7 +85,7 @@ Other things you can say:
 | "suggest one" | three videos for your level |
 | "part 2" | the next 10 minutes of a long video |
 | "check my writing" | Claude corrects something you wrote with the new words |
-| "export to Anki" | the words and sentences as Anki flashcards |
+| "export to Anki" | a ready Anki deck: words and sentences both ways, read aloud by Anki |
 | "fix lesson 2" | tell Claude what looks wrong and it corrects the lesson |
 
 ## Languages
