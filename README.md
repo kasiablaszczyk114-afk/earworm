@@ -2,7 +2,7 @@
 
 # Earworm
 
-**Learn a language the way you actually acquire it: by understanding real videos.** Earworm is a free skill for Claude, built on Stephen Krashen's comprehensible input theory. It finds a YouTube video at your level, turns its first 10 minutes into a **mini language course** of 3 short lessons, and opens it in your browser: the video with corrected captions and a translation of every sentence, the words worth learning, and a game that makes them stick.
+**Learn a language the way you actually acquire it: by understanding real videos.** Earworm is a free skill for Claude Code, built on Stephen Krashen's comprehensible input theory. It finds a YouTube video at your level, turns its first 10 minutes into a **mini language course** of 3 short lessons, and opens it in your browser: the video with corrected captions and a translation of every sentence, the words worth learning, and a game that makes them stick.
 
 ## The idea: comprehensible input
 
@@ -10,7 +10,7 @@ Linguist Stephen Krashen showed that we don't acquire a language by memorising r
 
 ## Why I built this
 
-This is how I learn languages, and it took me to real conversations in 5 of them. But a video on its own goes in one ear and out the other: I understood it while watching and forgot the words the next day. Preparing it by hand (finding a video at my level, fixing the captions, writing down the words, making flashcards) took hours. Earworm does all of that for me in about 10 minutes, so I only do the fun part.
+This is how I learn languages, and it took me to real conversations in 5 of them. But a video on its own goes in one ear and out the other: I understood it while watching and forgot the words the next day. Preparing it by hand (finding a video at my level, fixing the captions, writing down the words, making flashcards) took hours. Earworm does all of that for me in about 10 minutes. 
 
 ## How it works
 
@@ -19,10 +19,11 @@ This is how I learn languages, and it took me to real conversations in 5 of them
 3. **It writes down the words you probably don't know.** The most common and useful phrases first, chosen for your level (from first words at A0 to idioms and grammar constructions at C2), and always in context: each comes with its sentence from the video and a short note on how people really use it.
 4. **You practise them in a game.** Each lesson has 3 games, from easy to hard, with different kinds of exercises: flashcards, matching, picking the meaning, filling in the missing word, spelling, building a sentence from what you hear, and catching the wrong word in the subtitle. Every right answer brings a worm one step closer to a treasure buried underground.
 5. **Your word library grows.** If you connect Notion, every word and phrase you learn goes into one word list per language, with its sentence and translation, growing with every video.
+6. **You keep reviewing in Anki.** One click turns a lesson into a ready Anki deck: every word and sentence as a flashcard both ways (understand it, then say it), read aloud by Anki, with its example sentence from the video. Easy words come first, then the sentences you can build from them.
 
 ## See it in action
 
-https://github.com/user-attachments/assets/7124c685-b029-43da-bed8-4b23cb5f9100
+https://github.com/user-attachments/assets/27679398-905d-4bf1-90ce-48f8ba025964
 
 
 ## What you get
