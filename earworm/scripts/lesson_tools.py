@@ -356,6 +356,7 @@ def load_lesson(path) -> dict:
     lesson["_pack"] = slug(lesson.get("native", "")) if pack and pack.parent == HERE / "ui" else ""
     lesson["_has_labels"] = has_labels(lesson.get("native", ""), explicit)
     lesson["ui"] = labels_for(lesson.get("native", ""), explicit)
+    lesson["_more"] = [w for w in course.get("more_words", []) if isinstance(w, dict) and w.get("term") and w.get("translation")]
     lesson["_others"] = [x for p in lesson_files(path.parent) if p != path for x in json.loads(p.read_text(encoding="utf-8")).get("sentences", [])]
     if lesson["number"] > 1:
         lesson["review_words"] = review_from(path.parent, lesson["number"])
@@ -469,6 +470,12 @@ def encode_course(lessons: list, mode: str = "") -> str:
     for k in ("s", "X", "w", "R", "n", "Y"):
         data.pop(k, None)
     data["s"], data["K"] = rows[:800], course
+    # the video's other words of this level (not in the games): word, meaning, index of its sentence in "s"
+    taught = {w["term"].lower() for l in lessons for w in l.get("words", [])}
+    where = {r[0]: j for j, r in enumerate(data["s"])}
+    more = [[w["term"], w["translation"], where.get(w.get("example", ""), -1)] for w in lessons[0].get("_more", []) if w["term"].lower() not in taught][:120]
+    if more:
+        data["M"] = more
     return pack(data)
 
 
@@ -674,6 +681,11 @@ def anki(folder: str, out_file: str) -> dict:
             if w["term"].lower() not in seen:
                 seen.add(w["term"].lower())
                 notes.append(([w["term"], w["translation"], w.get("note", ""), w.get("example", ""), w.get("example_translation") or by_text.get(w.get("example", ""), "")], tags, False))
+        if lesson is lessons[-1]:
+            for w in lesson.get("_more", []):
+                if w["term"].lower() not in seen:
+                    seen.add(w["term"].lower())
+                    notes.append(([w["term"], w["translation"], w.get("note", ""), w.get("example", ""), w.get("example_translation") or by_text.get(w.get("example", ""), "")], ["earworm", re.sub(r"[^\w-]", "", vid), "more-words"], False))
         for s_ in lesson["sentences"]:
             if len(tokens(s_["text"])) >= 2 and s_.get("translation") and s_["text"].lower() not in seen:
                 seen.add(s_["text"].lower())
@@ -731,7 +743,7 @@ def _stream(text: str) -> str:
 
 
 def _align(sents_norm, chars, times, last_end):
-    """Per sentence: (start, end, share of its letters found) on one timeline of letters."""
+    """Per sentence: (start, end, share of its letters found, time its last letter is spoken) on one timeline of letters."""
     import difflib
     tstr = "".join(chars)
     joined, offs, pos = "".join(sents_norm), [], 0
@@ -752,12 +764,17 @@ def _align(sents_norm, chars, times, last_end):
                 j = mapping[i - d] + 1
                 return min(times[j] if j < len(times) else last_end, times[j - 1] + 0.5)
         return None
+    def spoken(i, lo):
+        for d in range(0, 40):
+            if i - d >= lo and i - d in mapping:
+                return times[mapping[i - d]] + 0.15
+        return None
     out = []
     for o, n in zip(offs, sents_norm):
         if not n:
-            out.append((None, None, 0.0)); continue
+            out.append((None, None, 0.0, None)); continue
         cover = sum(1 for i in range(o, o + len(n)) if i in mapping) / len(n)
-        out.append((at(o, o + len(n)), after(o + len(n) - 1, o), cover))
+        out.append((at(o, o + len(n)), after(o + len(n) - 1, o), cover, spoken(o + len(n) - 1, o)))
     return out, set(mapping.values()), tstr
 
 
@@ -794,7 +811,7 @@ def retime(folder) -> dict:
         data = json.loads(f.read_text(encoding="utf-8"))
         sents = data.get("sentences", [])
         norm = [_stream(x.get("text", "")) for x in sents]
-        by_lines, used_l, tstr_l = _align(norm, lc, lt, line_end) if lc else ([(None, None, 0.0)] * len(norm), set(), "")
+        by_lines, used_l, tstr_l = _align(norm, lc, lt, line_end) if lc else ([(None, None, 0.0, None)] * len(norm), set(), "")
         if wc:
             by_words, used_w, tstr_w = _align(norm, wc, wt, word_end)
             # the automatic captions sometimes miss a stretch of speech: there the caption lines are surer
@@ -808,7 +825,8 @@ def retime(folder) -> dict:
             pick = by_lines
         starts = [p[0] for p in pick]
         ends = [p[1] for p in pick]
-        moved, prev_end = 0, None
+        said = [p[3] for p in pick]
+        moved, prev_said = 0, None
         for k, x in enumerate(sents):
             st = starts[k]
             if st is None:
@@ -823,10 +841,16 @@ def retime(folder) -> dict:
             else:
                 endv = nxt
             # the padding never reaches into the next or the previous sentence (the player adds 0.25 s after the end)
-            cap = endv + 0.35 if nxt is None or nxt <= st else max(nxt - 0.25, min(nxt, st + 0.3))
-            lead = st - 0.25 if prev_end is None or prev_end <= st - 0.25 else min(st, max(prev_end, st - 0.25))
-            new_s, new_e = round(max(0.0, lead), 1), round(min(last_end + 1, endv + 0.35, cap), 1)
-            prev_end = endv
+            if nxt is None or nxt <= st:
+                cap = endv + 0.35
+            else:
+                # word times run a little late, and the player stops a moment after the end: stop well before the next sentence
+                spoken_end = said[k] if said[k] is not None and said[k] > st else endv
+                cap = max(nxt - 0.7, min(nxt - 0.35, spoken_end + 0.1), st + 0.5)
+            # caption word times mark a word a little late: start up to 0.4 s early, but not inside the previous sentence's last word
+            lead = st - 0.4 if prev_said is None else min(st, max(prev_said, st - 0.4))
+            new_s, new_e = int(max(0.0, lead) * 10) / 10, round(min(last_end + 1, endv + 0.35, cap), 1)  # start rounded down, never later
+            prev_said = said[k] if said[k] is not None and said[k] > st else endv
             if abs(new_s - x.get("start", -9)) > 0.25 or abs(new_e - x.get("end", -9)) > 0.25:
                 moved += 1
             x["start"], x["end"] = new_s, new_e
