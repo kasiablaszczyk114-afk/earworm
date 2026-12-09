@@ -16,10 +16,10 @@ This is how I learn languages, and it took me to real conversations in 5 of them
 
 1. **It finds a video at your level.** Tell Claude your level and what you like to watch (a vlog, an interview, a book review…), and it suggests three YouTube videos that fit, made for learners or for natives depending on your level. Or paste your own link.
 2. **You watch and understand.** You get the video with corrected captions and every sentence translated into your language, so you can follow along. Click any sentence to hear it again, or slow the video down.
-3. **It writes down the words you probably don't know.** The most common and useful phrases first, chosen for your level (from first words at A0 to idioms and grammar constructions at C2), and always in context: each comes with its sentence from the video and a short note on how people really use it.
-4. **You practise them in a game.** Each lesson has 3 games, from easy to hard, with different kinds of exercises: flashcards, matching, picking the meaning, filling in the missing word, spelling, building a sentence from what you hear, and catching the wrong word in the subtitle. Every right answer brings a worm one step closer to a treasure buried underground.
+3. **It lists every word and phrase of the video at your level, and you pick what to learn.** Usually 50 to 100, grouped by topic, chosen for your level (from first words at A0 to idioms and grammar constructions at C2), and always in context: each comes with its sentence from the video and a short note on how people really use it. Little words like "in" or "to" are never learned alone, only inside a phrase from the video. You pick 12 for your first lesson (or let it suggest them), then 8 new ones for each lesson after.
+4. **You practise them in a game.** The game is built around the words you picked. Each lesson has 3 games, from easy to hard, with different kinds of exercises: flashcards, matching, picking the meaning, filling in the missing word, spelling, building a sentence from what you hear, and catching the wrong word in the subtitle. Every right answer brings a worm one step closer to a treasure buried underground.
 5. **Your word library grows.** If you connect Notion, every word and phrase you learn goes into one word list per language, with its sentence and translation, growing with every video.
-6. **You keep reviewing in Anki.** One click turns a lesson into a ready Anki deck: every word and sentence as a flashcard both ways (understand it, then say it), read aloud by Anki, with its example sentence from the video. Easy words come first, then the sentences you can build from them.
+6. **You keep reviewing in Anki.** Choose the words you want (the ones you played are already ticked, or take them all) and get a ready Anki deck: every word as a flashcard both ways (understand it, then say it), read aloud by Anki, with its example sentence from the video.
 
 ## See it in action
 
@@ -30,13 +30,14 @@ https://github.com/user-attachments/assets/aae4d5b0-d09c-4df7-a97c-0c4c61268de6
 
 For every video:
 
-- **3 lessons, one a day.** Each lesson is one part of the video: watch it first, then play.
+- **3 lessons, one a day.** Watch the video, pick your words, then play. Lesson 1: 12 new words. Lessons 2 and 3: 8 new words plus 4 you played before, the ones you missed first.
 - **3 games per lesson, from easy to hard:**
   1. **Meet and recognise:** flashcards with the new words, then matching and picking the meaning.
   2. **Remember:** say which word fits, type the missing word.
   3. **Use:** spell the word, build a sentence from what you hear, catch the one wrong word in the subtitle, and a final "boss" sentence.
-- **Words you get wrong come back** later in the same game and first in the next one.
-- **A treasure at the bottom.** When the worm reaches it, you find a surprise from the language and its culture: a funny saying, slang, a custom. Keep digging and you reach new worlds, with secret mini-games and a lightning round along the way.
+- **Words you get wrong come back** later in the same game and first in the next lesson. New words only get easy exercises; the harder ones come when a word is repeated. Already know a word? Tap "I already know this" and it leaves the game.
+- **At the end of every lesson:** a lightning round with every word you have played so far, a summary of what you learned (✓ known, ↺ practise again), and your own sentence with the new words. From B1 up, you translate a sentence from your language instead; then you see good answers and can have Claude check yours.
+- **A treasure at the bottom.** When the worm reaches it, you find a surprise from the language and its culture: a funny saying, slang, a custom. After the treasure you can keep playing, 8 new words per lesson, until you know every word of the video. When no new words are left, review lessons bring back the words you missed first, then the ones you saw longest ago. Keep digging and you reach new worlds, with secret mini-games along the way.
 - **Optional extras:** flashcards for Anki, a check of something you write with the new words, and the next 10 minutes of a longer video.
 
 ## What you need
@@ -73,7 +74,7 @@ Type `/earworm` in Claude Code, with or without a link:
 /earworm https://www.youtube.com/watch?v=...
 ```
 
-Claude asks which language you want to learn, your level and your own language (only the first time). Then it gets the captions, fixes them, writes the 3 lessons and asks if it should open your course. That's it.
+Claude asks which language you want to learn, your level and your own language (only the first time). Then it gets the captions, fixes them, writes the 3 lessons, checks the whole course for mistakes (fixing any before you see it) and asks if it should open your course. That's it.
 
 **No video in mind?** Type `/earworm` and say "suggest one". Claude finds three videos that fit your level and shows them with thumbnails.
 
@@ -112,7 +113,7 @@ Earworm checks for a new version once a day. When there is one, Claude asks whet
 ## Privacy
 
 - Your lessons live **inside the course link itself** (the part after `#`). Your browser never sends that part to any server, so nobody else sees your lessons.
-- The game page is a plain web page with no accounts, no tracking of its own and no ads. Your progress is saved only in your own browser. Videos play in YouTube's own player, which follows YouTube's privacy rules.
+- The game page is a plain web page with no accounts and no ads. It counts visits with [Umami](https://umami.is), which uses no cookies and stores no personal data; the lesson part of the link (after `#`) is never sent to it. Your progress is saved only in your own browser. Videos play in YouTube's own player, which follows YouTube's privacy rules.
 - The skill talks only to YouTube (to find videos and read captions), to GitHub once a day (to check for a new version of Earworm; it sends nothing about you) and, if you connect it, to your own Notion.
 
 ## Make it your own
@@ -122,5 +123,3 @@ Earworm is free to use, change and share under the [CC BY-NC 4.0](https://creati
 ## Support
 
 If Earworm helps you learn, give it a ⭐ at the top of this page: it helps other learners find it.
-
-Earworm is free and will stay free. If you enjoyed it and want to support it, you can [buy me a coffee](https://buymeacoffee.com/katbla) ☕

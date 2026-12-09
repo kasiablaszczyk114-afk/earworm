@@ -20,6 +20,7 @@ import zlib
 from pathlib import Path
 
 CONFIG = json.loads((Path(__file__).parent / "config.json").read_text(encoding="utf-8"))
+ITEMS_MAX = 100
 WORDS_PER_LESSON = {"A0": 8, "A1": 8, "A2": 10, "B1": 15, "B2": 16, "C1": 16, "C2": 16}
 MIN_ANSWER_WORDS = {"A0": 3, "A1": 4, "A2": 6, "B1": 8, "B2": 10, "C1": 12, "C2": 14}
 CATEGORIES = ["verb", "linking_word", "adjective", "noun", "adverb", "pronoun", "preposition", "question_word", "number", "expression", "other"]
@@ -139,6 +140,7 @@ def validate(lesson: dict) -> dict:
     passage = " ".join(s["text"] for s in sentences)
     level = lesson.get("level", "A1")
     recap = bool(lesson.get("recap"))
+    picked = bool(lesson.get("_items"))  # new-style course: the words live in course.json `items`, the learner picks them
 
     if not lesson.get("_has_labels", True):
         problems.append("No labels in the learner's language yet: run `lesson_tools.py labels <native>` and save the translation where it says.")
@@ -176,7 +178,7 @@ def validate(lesson: dict) -> dict:
 
     if len([s for s in sentences if len(tokens(s.get("text", ""))) >= 2]) >= 4 and playable < 4:
         problems.append("The game needs near-miss wrong options ('wrong': 2 plausible but wrong translations) on at least 4 sentences. They must be close in wording and clearly wrong in meaning, never the same meaning.")
-    if lesson.get("number", 1) > 1:
+    if lesson.get("number", 1) > 1 and not picked:
         review = [r for r in lesson.get("review_words", []) if r.get("term") and r.get("translation")]
         if len(review) < 4:
             problems.append("Lessons 2 and 3 need review words: build lesson 1 first (they are taken from the earlier lessons' words automatically).")
@@ -201,7 +203,9 @@ def validate(lesson: dict) -> dict:
 
     words = lesson.get("words", [])
     target = WORDS_PER_LESSON.get(str(lesson.get("level", "")).upper()[:2], 10)
-    if not recap and not target - 3 <= len(words) <= target + 2:
+    if picked and words:
+        problems.append("This course has `items` in course.json: the lesson files hold no `words` (leave \"words\": []); every word and phrase goes into `items`.")
+    if not recap and not picked and not target - 3 <= len(words) <= target + 2:
         warnings.append(f"{len(words)} new words; {target} is the target at this level (fewer only if the video has no more useful ones).")
     if len(words) > 16:
         problems.append(f"{len(words)} words; the game holds at most 16 per lesson (the rest would never be practised). Keep the best 16; put others in course.json `more_words`.")
@@ -326,6 +330,74 @@ def ui_for(lesson: dict) -> dict:
     return lesson["ui"] if isinstance(lesson.get("ui"), dict) and len(lesson["ui"]) >= len(UI_EN) else labels_for(lesson.get("native", ""), lesson.get("ui"))
 
 
+def validate_items(folder) -> dict:
+    """The video's word list (course.json `items`): the learner picks 12, then 8 per lesson, from it."""
+    folder = Path(folder)
+    course, problems, warnings = load_course(folder), [], []
+    items, topics = course.get("items", []), [str(x).strip() for x in course.get("topics", []) if str(x).strip()]
+    level = str(course.get("level", "")).upper()[:2]
+    sents = {}
+    for p in lesson_files(folder):
+        for x in json.loads(p.read_text(encoding="utf-8")).get("sentences", []):
+            sents[x.get("text", "").strip()] = x.get("translation", "")
+    if not isinstance(items, list) or not items:
+        return {"ok": False, "problems": ["course.json has no `items`: the list of the video's words and phrases the learner picks from."], "warnings": []}
+    if len(items) > ITEMS_MAX:
+        problems.append(f"{len(items)} items; at most {ITEMS_MAX}. Keep the most common and useful ones.")
+    if len(items) < 50:
+        warnings.append(f"Only {len(items)} items; aim for at least 50 (3 lessons use 28, every extra lesson 8 more). Look through the whole transcript again for phrases and constructions. Keep fewer only if the video truly has no more at this level; then add the short-list line to the final message.")
+    if not 2 <= len(topics) <= 8 or (len(items) >= 30 and len(topics) < 4):
+        problems.append(f"{len(topics)} topics; give 4 to 8 (2 or 3 only for a very short list), named after what this video is about, in the learner's language.")
+    used, seen = set(), set()
+    for w in items:
+        term = str(w.get("term", "")).strip()
+        if not term or not str(w.get("translation", "")).strip():
+            problems.append(f"Item {term or w!r} needs a term and a translation."); continue
+        if term.lower() in seen:
+            problems.append(f"'{term}' is listed twice.")
+        seen.add(term.lower())
+        if w.get("topic") not in topics:
+            problems.append(f"'{term}': topic {w.get('topic')!r} is not one of `topics`.")
+        else:
+            used.add(w["topic"])
+        if len(str(w.get("note", "")).strip()) < 12:
+            problems.append(f"'{term}' needs a 'note': one or two sentences on what it really means and how it is used.")
+        if w.get("category") not in CATEGORIES:
+            problems.append(f"'{term}' has category {w.get('category')!r}; use one of {CATEGORIES}.")
+        if w.get("frequency") not in ("high", "medium", "low"):
+            problems.append(f"'{term}' needs 'frequency': high, medium or low.")
+        ex = str(w.get("example", "")).strip()
+        if not ex or ex not in sents:
+            problems.append(f"'{term}': the example must be one sentence of the lessons, word for word: {ex!r}")
+        elif not contains(ex, term):
+            problems.append(f"'{term}': its example does not contain it.")
+        elif str(w.get("example_translation", "")).strip() != str(sents[ex]).strip():
+            problems.append(f"'{term}': example_translation must equal that sentence's translation in the lesson.")
+        n = len(tokens(term))
+        if n == 1 and w.get("category") in ("preposition", "linking_word"):
+            problems.append(f"'{term}' is a little word on its own. Little words are only learned inside a phrase of the video (e.g. 'di kantor', 'pergi ke'): drop it or teach the phrase.")
+        if n > 4:
+            warnings.append(f"'{term}' has {n} words: the fill-the-gap round takes at most 4, so it is only practised by meaning.")
+    for x in topics:
+        if x not in used:
+            problems.append(f"Topic {x!r} has no items: drop it.")
+    good = [w for w in items if str(w.get("term", "")).strip()]
+    phrases = [w for w in good if len(tokens(w["term"])) >= 2]
+    if level in ("B1", "B2", "C1", "C2"):
+        if len(phrases) * 2 < len(good):
+            problems.append(f"Level {level}: only {len(phrases)} of {len(good)} items are phrases. At B1 and up about 70% are chunks and constructions from the video (see SKILL.md).")
+        basic = [w["term"] for w in good if len(tokens(w["term"])) == 1 and w.get("frequency") == "high"]
+        if basic:
+            problems.append(f"Level {level}: {', '.join(basic[:12])} are very common single words a {level} learner already knows. Drop them, or teach the chunk around them.")
+    if level in ("A0", "A1", "A2"):
+        most = {"A0": max(2, len(good) // 6), "A1": len(good) // 3, "A2": len(good) // 2}[level]
+        if len(phrases) > most:
+            warnings.append(f"Level {level}: {len(phrases)} phrases of {len(good)} items; about {most} at most. A beginner first learns basic single words; keep short, clear everyday phrases.")
+        long = [w["term"] for w in phrases if len(tokens(w["term"])) > 3]
+        if long:
+            problems.append(f"Level {level}: {', '.join(long)} too long for a beginner; at most 3 words per phrase.")
+    return {"ok": not problems, "items": len(good), "phrases": len(phrases), "topics": len(topics), "problems": problems, "warnings": warnings}
+
 def lesson_files(folder) -> list:
     return sorted(Path(folder).glob("lesson-*.json"), key=lambda p: int(re.sub(r"\D", "", p.stem) or 0))
 
@@ -357,8 +429,11 @@ def load_lesson(path) -> dict:
     lesson["_has_labels"] = has_labels(lesson.get("native", ""), explicit)
     lesson["ui"] = labels_for(lesson.get("native", ""), explicit)
     lesson["_more"] = [w for w in course.get("more_words", []) if isinstance(w, dict) and w.get("term") and w.get("translation")]
+    # new-style course: one list of the video's words and phrases; the learner picks what to play
+    lesson["_topics"] = [str(x).strip() for x in course.get("topics", []) if str(x).strip()][:8]
+    lesson["_items"] = [w for w in course.get("items", []) if isinstance(w, dict) and w.get("term") and w.get("translation")][:ITEMS_MAX]
     lesson["_others"] = [x for p in lesson_files(path.parent) if p != path for x in json.loads(p.read_text(encoding="utf-8")).get("sentences", [])]
-    if lesson["number"] > 1:
+    if lesson["number"] > 1 and not lesson["_items"]:
         lesson["review_words"] = review_from(path.parent, lesson["number"])
     return lesson
 
@@ -473,6 +548,13 @@ def encode_course(lessons: list, mode: str = "") -> str:
     # the video's other words of this level (not in the games): word, meaning, index of its sentence in "s"
     taught = {w["term"].lower() for l in lessons for w in l.get("words", [])}
     where = {r[0]: j for j, r in enumerate(data["s"])}
+    items, topics = lessons[0].get("_items", []), lessons[0].get("_topics", [])
+    if items:
+        # new-style course: the whole list (word, meaning, sentence index, topic, category, note); the learner picks from it. No situations: they made the link too long.
+        tix = {x: k for k, x in enumerate(topics)}
+        data["P"] = [[w["term"], w["translation"], where.get(w.get("example", ""), -1), tix.get(w.get("topic"), 0), w.get("category", "other"), w.get("note", "")] for w in items[:ITEMS_MAX]]
+        data["G"] = topics
+        return pack(data)
     more = [[w["term"], w["translation"], where.get(w.get("example", ""), -1)] for w in lessons[0].get("_more", []) if w["term"].lower() not in taught][:120]
     if more:
         data["M"] = more
@@ -494,6 +576,11 @@ def more_option(folder) -> str:
         return ""
     T = ui_for(load_lesson(lesson_files(folder)[0]))
     return option(f"{short_title(course.get('title', ''))} · {T.get('db_more', UI_EN.get('db_more', 'More words from this video'))}")
+
+
+def topic_option(course: dict, topic: str) -> str:
+    """The word-list group for one topic of a new-style course, named after its video."""
+    return option(f"{short_title(course.get('title', ''))} · {topic}")
 
 
 def option(text: str) -> str:
@@ -545,7 +632,14 @@ def page(folder, player_url: str) -> dict:
     parts += [f"### {esc(fmt(T['words_heading'], m=minutes))}", f"<span color=\"gray\">{esc(T['words_order'])}</span>"]
     return {"title": f"Earworm · {first.get('title', '')}"[:120], "markdown": "\n\n".join(parts),
             "start_html": start_html(links["course"], T["page_start"], player_url, T.get("page_start_hint") or UI_EN.get("page_start_hint", "")),
-            "cover": cover(player_url), "links": links, "lesson_options": [lesson_option(l) for l in lessons] + ([more_option(folder)] if more_option(folder) else []), "language_label": ll}
+            "cover": cover(player_url), "links": links, "lesson_options": page_options(folder, lessons), "language_label": ll}
+
+
+def page_options(folder, lessons) -> list:
+    course = load_course(folder)
+    if course.get("items"):
+        return [topic_option(course, x) for x in course.get("topics", []) if any(w.get("topic") == x for w in course["items"])]
+    return [lesson_option(l) for l in lessons] + ([more_option(folder)] if more_option(folder) else [])
 
 
 def db_columns(T: dict) -> dict:
@@ -583,8 +677,25 @@ def rows(folder) -> dict:
             seen.add(w["term"].lower())
             out.append({c["word"]: w["term"], c["meaning"]: w.get("translation", ""), c["really"]: w.get("note", ""),
                         c["example"]: w.get("example", ""), c["example_tr"]: w.get("example_translation", ""), c["lesson"]: opt, c["known"]: "__NO__", c["order"]: len(out) + 1})
+    course = load_course(folder)
+    if c and course.get("items"):
+        # new-style course: one group per topic of the video, words in film order
+        out, options, seen = [], [], set()
+        start = {x["text"]: x.get("start", 0) for p in lesson_files(folder) for x in json.loads(p.read_text(encoding="utf-8")).get("sentences", [])}
+        for topic in course.get("topics", []):
+            opt = topic_option(course, topic)
+            ws = sorted([w for w in course["items"] if w.get("topic") == topic], key=lambda w: start.get(w.get("example", ""), 1e9))
+            for w in ws:
+                if not w.get("term") or w["term"].lower() in seen:
+                    continue
+                seen.add(w["term"].lower())
+                out.append({c["word"]: w["term"], c["meaning"]: w.get("translation", ""), c["really"]: w.get("note", ""),
+                            c["example"]: w.get("example", ""), c["example_tr"]: w.get("example_translation", ""), c["lesson"]: opt, c["known"]: "__NO__", c["order"]: len(out) + 1})
+            if ws and opt not in options:
+                options.append(opt)
+        return {"lesson_column": c["lesson"], "word_column": c["word"], "order_column": c["order"], "lesson_options": options, "rows": out}
     # more useful words of the video that the game does not teach: only in the word list
-    more = load_course(folder).get("more_words", []) if c else []
+    more = course.get("more_words", []) if c else []
     if more:
         opt = more_option(folder)
         added = False
@@ -625,7 +736,7 @@ def anki_model(lang: str, ui: dict, deck_id: int, now: int) -> dict:
     """Note type with two cards (understand / say it); Anki reads the target language aloud with the device's voice. Mirrors ankiDeck() in the player."""
     tts = lang.replace("-", "_")
     say = (lambda f: f"{{{{tts {tts}:{f}}}}}") if tts else (lambda f: "")
-    ex = '{{#Example}}<div class="ex"><div class="exw">{{Example}}</div><div class="exm">{{ExampleMeaning}}</div></div>' + say("Example") + "{{/Example}}"
+    ex = '{{#Example}}<div class="ex"><div class="exw">{{Example}}</div><div class="exm">{{ExampleMeaning}}</div></div>{{/Example}}'
     note = '{{#Note}}<div class="n">{{Note}}</div>{{/Note}}'
     tmpl = lambda name, ord_, q, a: {"name": name, "ord": ord_, "qfmt": q, "afmt": a, "did": None, "bqfmt": "", "bafmt": "", "bfont": "", "bsize": 0}
     return {
@@ -1003,10 +1114,76 @@ def update_check() -> dict:
     return {"update": latest > local, "local": local, "latest": latest, "update_command": UPDATE_CMD}
 
 
+# Most common words of the learners' own languages: enough to tell which language a block of text is in.
+COMMON = {  # only words that are typical of one language, so short shared ones (i, to, a, de, la) do not blur it
+    "english": "the and you is of it that my for with what this was are not have",
+    "polish": "nie się na że jest jak tak ale mi czy już być jestem żeby",
+    "spanish": "el los es por con una para las del pero muy está",
+    "french": "le et les des est je pas une pour qui tu ne avec",
+    "german": "der die und das ist ich nicht zu ein es mit sie den auf",
+    "italian": "il di che non è per una sono ho gli anche questo",
+    "portuguese": "não um uma você os do da em com isso muito",
+}
+LINK_WARN = 28000
+
+
+def text_language(text: str) -> str:
+    """The learner language a text is most likely in, or "" when it is too short or unclear."""
+    toks = re.findall(r"\w+", text.lower())
+    if len(toks) < 30:
+        return ""
+    score = {k: sum(t in set(v.split()) for t in toks) for k, v in COMMON.items()}
+    best = sorted(score.items(), key=lambda x: -x[1])
+    return best[0][0] if best[0][1] >= 5 and best[0][1] >= 1.5 * best[1][1] else ""
+
+
+def check_course(folder, player_url: str = "") -> dict:
+    """The last check before the link: the whole course at once, not one file at a time."""
+    folder, problems, warnings = Path(folder), [], []
+    course, files = load_course(folder), lesson_files(folder)
+    if not files:
+        return {"ok": False, "problems": ["No lesson-N.json files."], "warnings": []}
+    native = slug(course.get("native", ""))
+    raw = [json.loads(p.read_text(encoding="utf-8")) for p in files]
+    for p, r in zip(files, raw):
+        res = validate(load_lesson(p))
+        problems += [f"{p.name}: {x}" for x in res.get("problems", [])]
+        if r.get("native") and slug(r["native"]) != native:
+            problems.append(f"{p.name} says native {r['native']!r}, course.json says {course.get('native')!r}: one language for the whole course.")
+        if course.get("items") and not (r.get("compose") or {}).get("examples"):
+            problems.append(f"{p.name} has no `compose` (the sentence task at the end of the lesson).")
+    items = [w for w in course.get("items", []) if isinstance(w, dict)]
+    if items:
+        res = validate_items(folder)
+        problems += res.get("problems", [])
+        warnings += res.get("warnings", [])
+    blocks = {f"sentence translations of {p.name}": " ".join(s.get("translation", "") + " " + " ".join(s.get("wrong", [])) for s in r.get("sentences", [])) for p, r in zip(files, raw)}
+    blocks.update({
+        "word list (translations and notes)": " ".join(w.get("translation", "") + " " + w.get("note", "") for w in items),
+        "sentence tasks": " ".join((r.get("compose") or {}).get("task", "") + " " + " ".join(x.get("translation", "") for x in (r.get("compose") or {}).get("examples", [])) for r in raw),
+        "topics": " ".join(course.get("topics", [])),
+    })
+    if native in COMMON:
+        for name, text in blocks.items():
+            lang = text_language(text)
+            if lang and lang != native:
+                problems.append(f"The {name} look like {lang.title()}, but the learner's language is {course.get('native')}: write them in {course.get('native')}.")
+    link = 0
+    try:
+        link = len(page(folder, player_url or CONFIG["player_url"])["links"]["course"])
+    except Exception as e:
+        problems.append(f"The course link could not be built: {e}")
+    if link > LINK_WARN:
+        warnings.append(f"The course link is {link:,} characters (aim for under {LINK_WARN:,}): drop the least useful items first.")
+    return {"ok": not problems, "link_length": link, "items": len(items), "problems": problems, "warnings": warnings}
+
+
 def main() -> None:
     p = argparse.ArgumentParser()
     sub = p.add_subparsers(dest="cmd", required=True)
     v = sub.add_parser("validate"); v.add_argument("lesson")
+    vi = sub.add_parser("validate-items"); vi.add_argument("folder")
+    ck = sub.add_parser("check"); ck.add_argument("folder"); ck.add_argument("--player-url", default=CONFIG["player_url"])
     lb = sub.add_parser("labels"); lb.add_argument("native")
     pg = sub.add_parser("page"); pg.add_argument("folder"); pg.add_argument("--player-url", default=CONFIG["player_url"])
     a = sub.add_parser("anki"); a.add_argument("folder"); a.add_argument("--out")
@@ -1024,6 +1201,14 @@ def main() -> None:
 
     if args.cmd == "validate":
         result = validate(load_lesson(args.lesson))
+        print(json.dumps(result, ensure_ascii=False, indent=1))
+        sys.exit(0 if result["ok"] else 2)
+    if args.cmd == "validate-items":
+        result = validate_items(args.folder)
+        print(json.dumps(result, ensure_ascii=False, indent=1))
+        sys.exit(0 if result["ok"] else 2)
+    if args.cmd == "check":
+        result = check_course(args.folder, args.player_url)
         print(json.dumps(result, ensure_ascii=False, indent=1))
         sys.exit(0 if result["ok"] else 2)
     if args.cmd == "labels":
