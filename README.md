@@ -102,7 +102,7 @@ The buttons and instructions of the game appear in your own language: English, P
 - **Only videos with captions work.** Captions written by people are best; automatic ones have more mistakes, which Claude fixes where it's sure.
 - **The first 10 minutes** of a video make one course. Say "part 2" for the next 10.
 - **Some videos can't be used:** when the owner allows playing them only on YouTube itself, or when they have an age limit. Earworm checks this and suggests other videos.
-- **If YouTube stops giving captions for a while** (it happens after very many requests in a short time), Claude tells you. Earworm keeps a video's captions for a day and checks as few videos as it can, so this is rare. Wait a while, sometimes an hour, or switch network (a phone hotspot works). Courses you already have keep working.
+- **If YouTube stops giving captions for a while** (it happens after very many requests in a short time, or on a VPN, whose address many people share), Claude tells you. Earworm keeps a video's captions for a day and checks as few videos as it can, so this is rare. If a VPN is on, turn it off or switch its server: waiting does not help there. Otherwise wait a while, sometimes an hour, or switch network (a phone hotspot works). Courses you already have keep working.
 - **If a video can't load in the game,** you still play, without sound.
 
 ## Updating

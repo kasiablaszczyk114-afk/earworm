@@ -125,7 +125,7 @@ def main() -> None:
         sys.exit(2)
 
     if not found:
-        print(json.dumps({"error": "no_results", "message": "YouTube search gave no results. Try other search words; if that fails too, YouTube may be limiting this computer for a while: wait a while (sometimes an hour or more), or ask the learner to paste a link."}))
+        print(json.dumps({"error": "no_results", "message": "YouTube search gave no results. Try other search words; if that fails too, YouTube may be limiting this computer: if a VPN is on, turn it off or switch its server; otherwise wait a while (sometimes an hour or more), or ask the learner to paste a link."}))
         sys.exit(2)
     candidates, busy, checked = [], 0, 0
     for item in found:
@@ -146,7 +146,7 @@ def main() -> None:
         if len(candidates) >= args.max:
             break
     if not candidates and busy:
-        print(json.dumps({"error": "youtube_busy", "message": "YouTube is not giving captions to this computer right now (too many requests in a short time). Wait a while (sometimes an hour or more) and try again, or use another network (for example a phone hotspot)."}))
+        print(json.dumps({"error": "youtube_busy", "message": "YouTube is not giving captions to this computer right now. If a VPN is on, turn it off or switch to another server: many people share a VPN's address, so YouTube often blocks it, and waiting does not help. Otherwise it was too many requests in a short time: wait a while (sometimes an hour or more) and try again, or use another network (for example a phone hotspot)."}))
         sys.exit(2)
     candidates.sort(key=lambda c: c["captions"] != "written by a person")
     print(json.dumps({"query": args.query, "checked": len(found), "candidates": candidates, **({"youtube_busy": True} if busy else {})}, ensure_ascii=False, indent=1))

@@ -85,7 +85,7 @@ def word_times(tracks, chosen, start: float, end: float) -> list:
 
 
 BUSY = ("RequestBlocked", "IpBlocked", "TooManyRequests")
-BUSY_MSG = "YouTube is not giving captions to this computer right now (too many requests in a short time). Wait a while (sometimes an hour or more) and try again, or use another network (for example a phone hotspot)."
+BUSY_MSG = "YouTube is not giving captions to this computer right now. If a VPN is on, turn it off or switch to another server: many people share a VPN's address, so YouTube often blocks it, and waiting does not help. Otherwise it was too many requests in a short time: wait a while (sometimes an hour or more) and try again, or use another network (for example a phone hotspot)."
 CACHE = Path.home() / ".earworm" / "cache"
 
 
@@ -210,6 +210,20 @@ def main() -> None:
         out({"error": "youtube_busy" if busy else "no_captions", "message": BUSY_MSG if busy else f"YouTube would not give the captions ({name}).", "video_id": vid})
     end_limit = args.start + args.minutes * 60
     words = word_times(tracks, chosen, args.start, end_limit)
+    # A people-written track can be only a note (e.g. one correction) while the speech is only in the automatic track.
+    if not chosen.is_generated and words:
+        written = sum(len(s.text.split()) for s in snippets if args.start <= float(s.start) < end_limit)
+        auto = [t for t in tracks if t.is_generated and t.language_code.lower().split("-")[0] == chosen.language_code.lower().split("-")[0]]
+        if auto and written < 0.3 * len(words):
+            try:
+                snippets = retry_busy(auto[0].fetch)
+                chosen = auto[0]
+            except Exception as error:
+                name = type(error).__name__
+                if name in NET_ERRORS:
+                    out({"error": "no_connection", "message": NO_CONNECTION, "video_id": vid})
+                if name in BUSY:
+                    out({"error": "youtube_busy", "message": BUSY_MSG, "video_id": vid})
     lines = []
     for snippet in snippets:
         start = float(snippet.start)

@@ -103,9 +103,11 @@ def embed_ok(video_id: str):
             page = response.read().decode("utf-8", "replace")
         status = re.search(r'"playabilityStatus":\{"status":"(\w+)"', page)
         embed = re.search(r'"playableInEmbed":(true|false)', page)
-        if status and status.group(1) != "OK":
+        # "Sign in to confirm you're not a bot" (common on a VPN) says nothing about the video: ask oEmbed instead
+        bot_check = status and status.group(1) == "LOGIN_REQUIRED" and "not a bot" in page[status.start():status.start() + 400]
+        if status and status.group(1) != "OK" and not bot_check:
             return False
-        if embed:
+        if embed and not bot_check:
             return embed.group(1) == "true"
     except Exception:
         pass

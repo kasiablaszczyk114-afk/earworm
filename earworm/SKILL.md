@@ -66,7 +66,7 @@ After fetching the captions (Step 2), say in one line what you found (title, lan
 ~/.earworm/venv/bin/python -W ignore ~/.claude/skills/earworm/scripts/transcript.py "<url>" [--lang xx] [--minutes 10] [--start SECONDS]
 ```
 - `need_language`: decide the spoken language from `likely_spoken`, the title and the lines; rerun with `--lang`. Ask only if truly unclear.
-- `youtube_busy` (from any script): YouTube stopped giving captions to this computer for a while (too many requests). Say so in one plain line, ask the learner to wait (sometimes an hour or more) or switch network (a phone hotspot works), then say "again"; do not try other videos meanwhile (they fail the same way).
+- `youtube_busy` (from any script): YouTube stopped giving captions to this computer for a while (too many requests). Say so in plain words. If they may have a VPN on, ask them first to turn it off or switch its server (many people share a VPN's address, so YouTube blocks it for long and waiting does not help); otherwise ask them to wait (sometimes an hour or more) or switch network (a phone hotspot works). Then they say "again"; do not try other videos meanwhile (they fail the same way).
 - `error`: explain in plain words; offer another video or a pasted transcript with timestamps. `no_connection`: see Step 1 (VPN or network filter), not the video's fault.
 - `cut: true`: say in one line that only the first 10 minutes are used, and that they can ask for part 2 later.
 - `auto_generated: true`: add one line to the Step 1b message: automatic captions have more mistakes; they can say "suggest one" for a video with human captions. Never stop only for this.
