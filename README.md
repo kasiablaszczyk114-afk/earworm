@@ -10,7 +10,7 @@ Linguist Stephen Krashen showed that we don't acquire a language by memorising r
 
 ## Why I built this
 
-This is how I learn languages, and it took me to real conversations in 5 of them. But a video on its own goes in one ear and out the other: I understood it while watching and forgot the words the next day. Preparing it by hand (finding a video at my level, fixing the captions, writing down the words, making flashcards) took hours. Earworm does all of that for me in about 10 minutes. 
+I learned languages by following Stephen Krashen theory of comprehensible input. That means I watched a lot of YouTube. What took me time was looking up words, checking the right context, and not really having a system to practise them further. The skill makes the process easy.
 
 ## How it works
 
