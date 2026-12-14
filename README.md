@@ -1,5 +1,3 @@
-![Earworm: a lesson from a YouTube video, a word game and the treasure](assets/demo.gif)
-
 # Earworm
 
 **Learn a language the way you actually acquire it: by understanding real videos.** Earworm is a free skill for Claude Code, built on Stephen Krashen's comprehensible input theory. It finds a YouTube video at your level, turns its first 10 minutes into a **mini language course** of 3 short lessons, and opens it in your browser: the video with corrected captions and a translation of every sentence, the words worth learning, and a game that makes them stick.
