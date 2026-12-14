@@ -30,7 +30,7 @@ The learner types `/earworm`, with or without a link.
 - **No link, and course folders already exist** in `~/Documents/Earworm/` (any with `course.json`): your first message asks one question only. List up to 3 latest courses (title, language; mark one "not finished" when `state.json` is missing or not `done`) and offer:
   > 1. Continue a course (say which) · 2. A new course from another YouTube video
 
-  Always offer both, also when only one course exists. Continue a finished course: run `LT open <folder>` (they asked for it, so open it straight away) and say in one line that it opened in a new tab of their browser, then stop. Continue an unfinished one: say in one line you are finishing it, do the missing steps (Step 4 if lessons are missing, then Step 5) and end with the final message. New course: Step 1.
+  Always offer both, also when only one course exists. Continue a finished course: run `LT open <folder>` (they asked for it, so open it straight away) and say in one line that it opened in a new tab of their browser, plus the VPN line of the final message (opening a course runs no YouTube check, so a VPN that blocks the video would go unnoticed), then stop. Continue an unfinished one: say in one line you are finishing it, do the missing steps (Step 4 if lessons are missing, then Step 5) and end with the final message. New course: Step 1.
 - **No link, no courses yet:** Step 1.
 From then on work on your own; stop only for "When to stop and ask".
 
@@ -211,15 +211,17 @@ Polish:
 
 > W tym filmie jest tylko <n> słów na Twoim poziomie, więc po kilku lekcjach gra będzie powtarzać już zagrane.
 
-When they answer (any yes: "open", "ok", "tak"…), run `LT open <folder>`, then send exactly this (with Notion add the third line):
+When they answer (any yes: "open", "ok", "tak"…), run `LT open <folder>`, then send exactly this (with Notion add the last line):
 
 > Your course is open in a new tab of your browser. One lesson a day: watch the video, then play.
+> If the video doesn't play, turn off your VPN or switch its server.
 > Tomorrow: open it from your bookmarks, or type /earworm to continue it or to start a new course from another video.
 > Your words: [<page title>](<page url>)
 
 Polish:
 
 > Kurs jest otwarty w nowej karcie przeglądarki. Jedna lekcja dziennie: obejrzyj film, potem zagraj.
+> Jeśli film się nie odtwarza, wyłącz VPN albo zmień jego serwer.
 > Jutro: otwórz go z zakładek albo wpisz /earworm, żeby go kontynuować lub zacząć nowy kurs z innego filmu.
 > Twoje słówka: [<tytuł>](<link>)
 
